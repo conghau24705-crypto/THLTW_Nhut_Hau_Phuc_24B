@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+#[Fillable([
+    'category_id',
+    'brand_id',
+    'name',
+    'sku',
+    'description',
+    'price',
+    'sale_price',
+    'stock',
+    'image',
+    'status',
+    'slug',
+    'meta_title',
+    'meta_description',
+    'sort_order',
+    'is_featured',
+])]
+class Product extends Model
+{
+    protected function casts(): array
+    {
+        return [
+            'category_id' => 'integer',
+            'brand_id' => 'integer',
+            'price' => 'decimal:2',
+            'sale_price' => 'decimal:2',
+            'stock' => 'integer',
+            'status' => 'integer',
+            'sort_order' => 'integer',
+            'is_featured' => 'boolean',
+        ];
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
+    }
+
+    public function scopeActive(Builder $query): void
+    {
+        $query->where('status', 1);
+    }
+}
