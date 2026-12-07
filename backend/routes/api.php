@@ -29,7 +29,18 @@ Route::get('/products/id/{id}', [ProductController::class, 'showById']);
 Route::get('/products/slug/{slug}', [ProductController::class, 'showBySlug']);
 
 // ----- QUẢN TRỊ -----
+
+// ----- QUẢN TRỊ -----
 Route::prefix('admin')->group(function () {
+
+    // Quản lý danh mục
+    Route::prefix('categories')->controller(AdminCategoryController::class)->group(function () {
+        Route::get('trash', 'trash');
+        Route::patch('{id}/restore', 'restore')->whereNumber('id');
+        Route::delete('{id}/force', 'forceDelete')->whereNumber('id');
+    });
+
     Route::apiResource('categories', AdminCategoryController::class);
 });
+
 

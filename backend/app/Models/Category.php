@@ -6,9 +6,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Category extends Model
 {
+    // Hỗ trợ xóa mềm
+    use SoftDeletes;
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -27,6 +31,7 @@ class Category extends Model
             'parent_id' => 'integer',
             'sort_order' => 'integer',
             'status' => 'integer',
+            'deleted_at' => 'datetime',
         ];
     }
 
