@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\AdminProductController;
+use App\Http\Middleware\ActiveAccount;
+use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\CategoryController;
@@ -33,3 +36,18 @@ Route::prefix('admin')->group(function () {
     Route::apiResource('categories', AdminCategoryController::class);
 });
 
+// Các thao tác ghi sản phẩm và API quản trị yêu cầu quyền quản lý danh mục.
+Route::middleware(['auth:sanctum', ActiveAccount::class.':admin,editor,catalog-admin', CheckAbilities::class.':catalog:manage'])->group(function () {
+    Route::post('/products', [ProductController::class, 'store']);
+    Route::match(['put', 'patch'], '/products/{product}', [ProductController::class, 'update'])->whereNumber('product');
+    Route::delete('/products/{product}', [ProductController::class, 'destroy'])->whereNumber('product');
+
+    Route::prefix('admin')->group(function () {
+        Route::apiResource('products', AdminProductController::class)
+            ->only(['index', 'show'])
+            ->where(['product' => '[0-9]+']);
+        Route::apiResource('products', ProductController::class)
+            ->only(['store', 'update', 'destroy'])
+            ->where(['product' => '[0-9]+']);
+    });
+});
