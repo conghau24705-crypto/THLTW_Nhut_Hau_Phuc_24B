@@ -33,8 +33,17 @@ Route::get('/products/slug/{slug}', [ProductController::class, 'showBySlug']);
 
 // ----- QUẢN TRỊ -----
 Route::prefix('admin')->group(function () {
+
+    // Quản lý danh mục
+    Route::prefix('categories')->controller(AdminCategoryController::class)->group(function () {
+        Route::get('trash', 'trash');
+        Route::patch('{id}/restore', 'restore')->whereNumber('id');
+        Route::delete('{id}/force', 'forceDelete')->whereNumber('id');
+    });
+
     Route::apiResource('categories', AdminCategoryController::class);
 });
+
 
 // Các thao tác ghi sản phẩm và API quản trị yêu cầu quyền quản lý danh mục.
 Route::middleware(['auth:sanctum', ActiveAccount::class.':admin,editor,catalog-admin', CheckAbilities::class.':catalog:manage'])->group(function () {
