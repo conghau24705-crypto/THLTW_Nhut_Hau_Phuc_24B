@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\Api\Admin\AdminProductController;
@@ -16,30 +15,46 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-// Category routes
+// ----- DANH MỤC -----
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/id/{id}', [CategoryController::class, 'showById']);
 Route::get('/categories/slug/{slug}', [CategoryController::class, 'showBySlug']);
 
-// Brand routes
+// ----- THƯƠNG HIỆU -----
 Route::get('/brands', [BrandController::class, 'index']);
 Route::get('/brands/id/{id}', [BrandController::class, 'showById']);
 Route::get('/brands/slug/{slug}', [BrandController::class, 'showBySlug']);
 
-// Product routes
+// ----- SẢN PHẨM -----
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/id/{id}', [ProductController::class, 'showById']);
 Route::get('/products/slug/{slug}', [ProductController::class, 'showBySlug']);
 
 // ----- QUẢN TRỊ DANH MỤC -----
-Route::prefix('admin')->group(function () {
+Route::middleware([
+    'auth:sanctum',
+    ActiveAccount::class.':admin,editor,catalog-admin',
+    CheckAbilities::class.':catalog:manage'
+])->prefix('admin')->group(function () {
 
-    Route::prefix('categories')->controller(AdminCategoryController::class)->group(function () {
-        Route::get('trash', 'trash');
-        Route::patch('{id}/restore', 'restore')->whereNumber('id');
-        Route::delete('{id}/force', 'forceDelete')->whereNumber('id');
-    });
+    // Quản lý thùng rác danh mục
+    Route::prefix('categories')
+        ->controller(AdminCategoryController::class)
+        ->group(function () {
 
+            // Danh sách danh mục đã xóa mềm
+            Route::get('trash', 'trash');
+
+            // Khôi phục danh mục
+            Route::patch('{id}/restore', 'restore')
+                ->whereNumber('id');
+
+            // Xóa vĩnh viễn danh mục
+            Route::delete('{id}/force', 'forceDelete')
+                ->whereNumber('id');
+        });
+
+    // CRUD danh mục
     Route::apiResource('categories', AdminCategoryController::class);
 });
 
