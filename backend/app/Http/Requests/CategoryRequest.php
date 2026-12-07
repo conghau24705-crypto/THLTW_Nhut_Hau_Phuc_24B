@@ -30,8 +30,13 @@ class CategoryRequest extends FormRequest
         // Khi THÊM: không có {category} -> $id = null
                 $id = $this->route('category')?->id;
 
+        $parentRules = ['nullable', 'integer', 'exists:categories,id'];
+        if ($id !== null) {
+            $parentRules[] = Rule::notIn([$id]);
+        }
+
         return [
-            'parent_id'   => ['nullable', 'integer', 'exists:categories,id', Rule::notIn([$id])],
+            'parent_id'   => $parentRules,
             'name'        => ['required', 'string', 'max:150'],
             'slug'        => ['required', 'string', 'max:170',
                 Rule::unique('categories', 'slug')->ignore($id)],
