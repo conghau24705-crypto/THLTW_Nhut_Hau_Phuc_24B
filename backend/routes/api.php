@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
 
 
 Route::get('/user', function (Request $request) {
@@ -26,4 +27,9 @@ Route::get('/brands/slug/{slug}', [BrandController::class, 'showBySlug']);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/id/{id}', [ProductController::class, 'showById']);
 Route::get('/products/slug/{slug}', [ProductController::class, 'showBySlug']);
+
+// ----- QUẢN TRỊ -----
+Route::prefix('admin')->group(function () {
+    Route::apiResource('categories', AdminCategoryController::class);
+});
 
