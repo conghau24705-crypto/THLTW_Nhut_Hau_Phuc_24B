@@ -12,7 +12,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 
 
-class CategoryController extends Controller
+class AdminCategoryController extends Controller
 {
     // GET /api/admin/categories?page=&per_page=&keyword=&status=&all=
     public function index(Request $request): AnonymousResourceCollection

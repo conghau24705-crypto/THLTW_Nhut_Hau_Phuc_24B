@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 
 class BrandRequest extends FormRequest
 {
@@ -12,10 +13,21 @@ class BrandRequest extends FormRequest
         return true;
     }
 
+    // Tự động chuẩn hóa hoặc tạo slug từ name
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'slug' => Str::slug(
+                $this->input('slug') ?: (string) $this->input('name')
+            ),
+        ]);
+    }
+
     public function rules(): array
     {
         $brand = $this->route('brand');
-        $brandId = is_object($brand)
+
+        $id = is_object($brand)
             ? $brand->id
             : ($this->route('id') ?? $brand);
 
@@ -23,42 +35,60 @@ class BrandRequest extends FormRequest
             'name' => [
                 'required',
                 'string',
-                'max:255',
+                'max:150',
             ],
+
             'slug' => [
                 'required',
                 'string',
-                'max:255',
-                Rule::unique('brands', 'slug')->ignore($brandId),
+                'max:170',
+                Rule::unique('brands', 'slug')->ignore($id),
             ],
+
             'description' => [
                 'nullable',
                 'string',
             ],
+
             'logo' => [
                 'nullable',
                 'string',
                 'max:255',
             ],
-            'status' => [
-                'required',
-                'integer',
-                Rule::in([0, 1]),
-            ],
+
             'sort_order' => [
-                'nullable',
+                'sometimes',
                 'integer',
                 'min:0',
             ],
+
+            'status' => [
+                'sometimes',
+                'boolean',
+            ],
+
             'meta_title' => [
                 'nullable',
                 'string',
                 'max:255',
             ],
+
             'meta_description' => [
                 'nullable',
                 'string',
             ],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'Vui lòng nhập tên thương hiệu.',
+            'name.max' => 'Tên thương hiệu tối đa 150 ký tự.',
+            'slug.unique' => 'Slug thương hiệu đã tồn tại, hãy đổi tên hoặc nhập slug khác.',
+            'sort_order.integer' => 'Thứ tự sắp xếp phải là số nguyên.',
+            'sort_order.min' => 'Thứ tự sắp xếp phải lớn hơn hoặc bằng 0.',
+            'status.boolean' => 'Trạng thái chỉ nhận 0 hoặc 1.',
         ];
     }
 }
