@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\MemberAuthController;
 use App\Http\Middleware\ActiveAccount;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 use Illuminate\Http\Request;
@@ -30,6 +31,12 @@ Route::get('/brands/slug/{slug}', [BrandController::class, 'showBySlug']);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/id/{id}', [ProductController::class, 'showById']);
 Route::get('/products/slug/{slug}', [ProductController::class, 'showBySlug']);
+
+
+//user 
+Route::prefix('auth')->group(function () {
+    Route::post('/register', [MemberAuthController::class, 'register']);
+});
 
 // ----- QUẢN TRỊ DANH MỤC -----
 Route::middleware([
@@ -84,6 +91,7 @@ Route::middleware([
             ->only(['store', 'update', 'destroy'])
             ->where(['product' => '[0-9]+']);
     });
+
     // ----- QUẢN TRỊ THƯƠNG HIỆU (ADMIN) -----
     Route::middleware([
         'auth:sanctum',
