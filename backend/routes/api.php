@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Api\Admin\AdminProductController;
 use App\Http\Middleware\ActiveAccount;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 use Illuminate\Http\Request;
@@ -9,6 +8,8 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Api\Admin\AdminProductController;
+use App\Http\Controllers\Api\Admin\AdminBrandController;
 
 // API người dùng
 Route::get('/user', function (Request $request) {
@@ -82,5 +83,33 @@ Route::middleware([
         Route::apiResource('products', ProductController::class)
             ->only(['store', 'update', 'destroy'])
             ->where(['product' => '[0-9]+']);
+    });
+    // ----- QUẢN TRỊ THƯƠNG HIỆU (ADMIN) -----
+    Route::middleware([
+        'auth:sanctum',
+        ActiveAccount::class.':admin,editor,catalog-admin',
+        CheckAbilities::class.':catalog:manage'
+    ])->prefix('admin')->group(function () {
+    
+        // Quản lý thùng rác thương hiệu
+        Route::prefix('brands')
+            ->controller(AdminBrandController::class)
+            ->group(function () {
+    
+                // Danh sách thương hiệu đã xóa mềm
+                Route::get('trash', 'trash');
+    
+                // Khôi phục thương hiệu
+                Route::patch('{id}/restore', 'restore')
+                    ->whereNumber('id');
+    
+                // Xóa vĩnh viễn thương hiệu
+                Route::delete('{id}/force-delete', 'forceDelete')
+                    ->whereNumber('id');
+            });
+    
+        // CRUD thương hiệu
+        Route::apiResource('brands', AdminBrandController::class)
+            ->whereNumber('brand');
     });
 });
