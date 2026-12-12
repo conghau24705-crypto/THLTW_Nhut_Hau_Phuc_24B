@@ -20,6 +20,16 @@ class ProductQuery
         return Product::query()->with(['category', 'brand'])->orderBy('sort_order')->orderBy('id')->paginate(12);
     }
 
+    // Lấy các sản phẩm đã xóa mềm, mới xóa hiển thị trước.
+    public function paginateTrashedForAdmin(): LengthAwarePaginator
+    {
+        return Product::onlyTrashed()
+            ->with(['category', 'brand'])
+            ->orderByDesc('deleted_at')
+            ->orderByDesc('id')
+            ->paginate(12);
+    }
+
     // Tra sản phẩm đang hoạt động bằng khóa chính.
     public function findById(int $id): Product
     {
