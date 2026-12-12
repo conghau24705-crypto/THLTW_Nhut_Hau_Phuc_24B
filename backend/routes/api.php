@@ -83,6 +83,10 @@ Route::middleware([
 
     Route::prefix('admin')->group(function () {
 
+        Route::get('/products/trash', [AdminProductController::class, 'trash']);
+        Route::patch('/products/{id}/restore', [AdminProductController::class, 'restore'])
+            ->whereNumber('id');
+
         Route::apiResource('products', AdminProductController::class)
             ->only(['index', 'show'])
             ->where(['product' => '[0-9]+']);

@@ -51,7 +51,7 @@ class ProductController extends Controller
         return new ProductResource($product);
     }
 
-    // Xóa sản phẩm đã được tìm từ URL và trả HTTP 204 khi thành công.
+    // Chuyển sản phẩm vào thùng rác và trả HTTP 204 khi thành công.
     public function destroy(Product $product): Response
     {
         $product->delete();

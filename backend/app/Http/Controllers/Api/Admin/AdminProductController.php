@@ -7,6 +7,7 @@ use App\Http\Resources\AdminProductResource;
 use App\Models\Product;
 use App\Queries\ProductQuery;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 
 class AdminProductController extends Controller
 {
@@ -23,5 +24,20 @@ class AdminProductController extends Controller
     public function show(Product $product): AdminProductResource
     {
         return new AdminProductResource($product->load(['category', 'brand']));
+    }
+
+    public function trash(): AnonymousResourceCollection
+    {
+        return AdminProductResource::collection($this->query->paginateTrashedForAdmin());
+    }
+
+    public function restore(int $id): AdminProductResource
+    {
+        return DB::transaction(function () use ($id): AdminProductResource {
+            $product = Product::onlyTrashed()->lockForUpdate()->findOrFail($id);
+            $product->restore();
+
+            return new AdminProductResource($product->load(['category', 'brand']));
+        });
     }
 }

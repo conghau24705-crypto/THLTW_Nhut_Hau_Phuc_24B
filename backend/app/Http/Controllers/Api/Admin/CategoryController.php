@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CategoryController extends Controller
 {
@@ -71,12 +72,49 @@ class CategoryController extends Controller
         Category $category
     ): CategoryResource
     {
-        $category->update($request->validated());
+        $data = $request->validated();
 
-        return (new CategoryResource($category->load('parent')))
-            ->additional([
-                'message' => 'Cập nhật danh mục thành công.'
+        return DB::transaction(function () use ($category, $data): CategoryResource {
+            $category = Category::query()->lockForUpdate()->findOrFail($category->getKey());
+
+            if (isset($data['parent_id'])) {
+                $this->ensureParentDoesNotCreateCycle($category, (int) $data['parent_id']);
+            }
+
+            $category->update($data);
+
+            return (new CategoryResource($category->load('parent')))
+                ->additional([
+                    'message' => 'Cập nhật danh mục thành công.'
+                ]);
+        }, 3);
+    }
+
+    private function ensureParentDoesNotCreateCycle(Category $category, int $parentId): void
+    {
+        $parent = Category::query()->lockForUpdate()->find($parentId);
+
+        if ($parent === null) {
+            throw ValidationException::withMessages([
+                'parent_id' => 'Danh mục cha không tồn tại hoặc đã bị xóa mềm.',
             ]);
+        }
+
+        // Duyệt ngược qua cả các tổ tiên đã xóa mềm để phát hiện vòng lặp.
+        $visited = [$category->getKey() => true];
+
+        while ($parent !== null) {
+            if (isset($visited[$parent->getKey()])) {
+                throw ValidationException::withMessages([
+                    'parent_id' => 'Không thể chọn danh mục con, danh mục cháu hoặc danh mục thuộc nhánh có vòng lặp làm danh mục cha.',
+                ]);
+            }
+
+            $visited[$parent->getKey()] = true;
+            $parent = $parent->parent_id === null
+                ? null
+                : Category::withTrashed()->lockForUpdate()->find($parent->parent_id);
+        }
     }
 
     // DELETE /api/admin/categories/{category}
