@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\Admin\AdminAuthController;
+use App\Http\Controllers\Api\Admin\AdminRegistrationController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\Admin\AdminProductController;
 use App\Http\Controllers\Api\Admin\AdminBrandController;
@@ -33,9 +35,33 @@ Route::get('/products/id/{id}', [ProductController::class, 'showById']);
 Route::get('/products/slug/{slug}', [ProductController::class, 'showBySlug']);
 
 
-//user 
+// ----- XÁC THỰC THÀNH VIÊN -----
 Route::prefix('auth')->group(function () {
     Route::post('/register', [MemberAuthController::class, 'register']);
+    Route::post('/login', [MemberAuthController::class, 'login'])
+        ->middleware('throttle:5,1,member-login');
+
+    Route::middleware(['auth:sanctum', 'user.type:member'])->group(function () {
+        Route::get('/me', [MemberAuthController::class, 'me']);
+        Route::post('/logout', [MemberAuthController::class, 'logout']);
+    });
+});
+
+// ----- XÁC THỰC QUẢN TRỊ -----
+Route::prefix('admin')->group(function () {
+    Route::post('/login', [AdminAuthController::class, 'login'])
+        ->middleware('throttle:5,1,admin-login');
+
+    Route::middleware(['auth:sanctum', 'user.type:admin'])->group(function () {
+        Route::get('/me', [AdminAuthController::class, 'me']);
+        Route::post('/logout', [AdminAuthController::class, 'logout']);
+
+        // Bật route đăng ký khi controller tạo tài khoản quản trị đã được ghép.
+        if (class_exists(AdminRegistrationController::class)) {
+            Route::post('/register', [AdminRegistrationController::class, 'register'])
+                ->middleware(ActiveAccount::class.':admin');
+        }
+    });
 });
 
 // ----- QUẢN TRỊ DANH MỤC -----
