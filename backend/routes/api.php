@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\MemberAuthController;
+use App\Http\Controllers\Api\MemberProfileController;
+use App\Http\Controllers\Api\PasswordOtpController;
 use App\Http\Middleware\ActiveAccount;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 use Illuminate\Http\Request;
@@ -9,6 +11,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\Admin\AdminAuthController;
+use App\Http\Controllers\Api\Admin\AdminProfileController;
 use App\Http\Controllers\Api\Admin\AdminRegistrationController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\Admin\AdminProductController;
@@ -44,6 +47,13 @@ Route::prefix('auth')->group(function () {
     Route::middleware(['auth:sanctum', 'user.type:member'])->group(function () {
         Route::get('/me', [MemberAuthController::class, 'me']);
         Route::post('/logout', [MemberAuthController::class, 'logout']);
+        Route::post('/password/otp', [PasswordOtpController::class, 'sendOtp']);
+        Route::post('/password/change', [PasswordOtpController::class, 'changePassword']);
+
+        // Bật route sửa hồ sơ thành viên khi controller của Phúc đã được ghép.
+        if (class_exists(MemberProfileController::class)) {
+            Route::patch('/me', [MemberProfileController::class, 'update']);
+        }
     });
 });
 
@@ -54,7 +64,10 @@ Route::prefix('admin')->group(function () {
 
     Route::middleware(['auth:sanctum', 'user.type:admin'])->group(function () {
         Route::get('/me', [AdminAuthController::class, 'me']);
+        Route::patch('/me', [AdminProfileController::class, 'update']);
         Route::post('/logout', [AdminAuthController::class, 'logout']);
+        Route::post('/password/otp', [PasswordOtpController::class, 'sendOtp']);
+        Route::post('/password/change', [PasswordOtpController::class, 'changePassword']);
 
         // Bật route đăng ký khi controller tạo tài khoản quản trị đã được ghép.
         if (class_exists(AdminRegistrationController::class)) {
