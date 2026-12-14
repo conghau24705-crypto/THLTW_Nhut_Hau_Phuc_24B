@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AdminResource;
 use App\Models\Admin;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class AdminAuthController extends Controller
@@ -23,7 +25,12 @@ class AdminAuthController extends Controller
             'password.required' => 'Vui lòng nhập mật khẩu.',
         ]);
 
-        $admin = Admin::where('username', $data['username'])->first();
+        // Dùng username và role_id có sẵn nếu database quản lý tài khoản trong users.
+        $admin = Schema::hasTable('admins')
+            ? Admin::where('username', $data['username'])->first()
+            : User::where('username', $data['username'])
+                ->whereHas('role', fn ($query) => $query->whereIn('name', User::rolesForAccountType('admin')))
+                ->first();
 
         if (! $admin || ! Hash::check($data['password'], $admin->password)) {
             return response()->json(['message' => 'Tên đăng nhập hoặc mật khẩu không đúng.'], 401);
@@ -34,11 +41,14 @@ class AdminAuthController extends Controller
         }
 
         $token = DB::transaction(function () use ($admin): string {
-            $admin->last_login = now();
-            $admin->save();
+            if ($admin instanceof Admin) {
+                $admin->last_login = now();
+                $admin->save();
+            }
 
+            $role = $admin instanceof User ? $admin->role?->name : $admin->role;
             $abilities = ['admin'];
-            if (in_array($admin->role, ['admin', 'editor', 'catalog-admin'], true)) {
+            if (in_array($role, ['admin', 'editor', 'catalog-admin'], true)) {
                 $abilities[] = 'catalog:manage';
             }
 

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Mail\PasswordChangeOtp;
 use App\Models\Admin;
 use App\Models\Member;
+use App\Models\User;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,7 @@ class PasswordOtpService
     private const MAX_ATTEMPTS = 5;
 
     // Tạo mã mới và vô hiệu hóa mã trước đó khi gửi lại thành công.
-    public function send(Member|Admin $account): void
+    public function send(Member|Admin|User $account): void
     {
         try {
             DB::transaction(function () use ($account): void {
@@ -72,7 +73,7 @@ class PasswordOtpService
     }
 
     // Kiểm tra mã và thu hồi toàn bộ token cùng lúc với thay đổi mật khẩu.
-    public function changePassword(Member|Admin $account, string $code, string $password): void
+    public function changePassword(Member|Admin|User $account, string $code, string $password): void
     {
         $error = DB::transaction(function () use ($account, $code, $password): ?string {
             $account = $this->lockAccount($account);
@@ -112,7 +113,7 @@ class PasswordOtpService
     }
 
     // Khóa hàng tài khoản để gửi lại, xác nhận và thu hồi token chạy tuần tự.
-    private function lockAccount(Member|Admin $account): Member|Admin
+    private function lockAccount(Member|Admin|User $account): Member|Admin|User
     {
         $current = $account->newQuery()->lockForUpdate()->find($account->getKey());
         $token = $account->currentAccessToken();
@@ -128,7 +129,7 @@ class PasswordOtpService
     }
 
     // Tách dữ liệu OTP của thành viên và quản trị viên dù ID trùng nhau.
-    private function otpFor(Member|Admin $account): Builder
+    private function otpFor(Member|Admin|User $account): Builder
     {
         return DB::table('password_change_otps')->where([
             'account_type' => $account->getMorphClass(),
@@ -137,7 +138,7 @@ class PasswordOtpService
     }
 
     // Băm mã cùng ID và email để mỗi mã chỉ có giá trị với đúng tài khoản.
-    private function digest(Member|Admin $account, string $email, string $code): string
+    private function digest(Member|Admin|User $account, string $email, string $code): string
     {
         $key = config('app.key');
         if (! is_string($key) || $key === '') {

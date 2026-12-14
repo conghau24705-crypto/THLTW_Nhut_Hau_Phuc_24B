@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Admin;
 use App\Models\Member;
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,7 +21,9 @@ class EnsureUserType
         $user = $request->user();
         $class = $classes[$type] ?? null;
 
-        if (! $class || ! $user instanceof $class) {
+        // Token từ bảng users được phân loại bằng role_id trên XAMPP.
+        $allowed = $user instanceof User ? $user->hasAccountType($type) : ($class && $user instanceof $class);
+        if (! $allowed) {
             return response()->json(['message' => 'Bạn không có quyền truy cập chức năng này.'], 403);
         }
 

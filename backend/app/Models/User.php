@@ -55,6 +55,22 @@ class User extends Authenticatable
         return $this->belongsTo(Role::class);
     }
 
+    // Các vai trò trong SQL tương ứng với nhóm route thành viên và quản trị.
+    public static function rolesForAccountType(string $type): array
+    {
+        return match ($type) {
+            'member' => [Role::MEMBER],
+            'admin' => [...Role::STAFF, 'catalog-admin'],
+            default => [],
+        };
+    }
+
+    // Xác định nhóm route phù hợp với vai trò của tài khoản users.
+    public function hasAccountType(string $type): bool
+    {
+        return in_array($this->role?->name, self::rolesForAccountType($type), true);
+    }
+
     // Trả true khi tài khoản còn hoạt động.
     public function isActive(): bool
     {

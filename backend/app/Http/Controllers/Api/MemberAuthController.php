@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\MemberResource;
 use App\Models\Member;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class MemberAuthController extends Controller
@@ -42,7 +44,12 @@ class MemberAuthController extends Controller
             'password.required' => 'Vui lòng nhập mật khẩu.',
         ]);
 
-        $member = Member::where('email', $data['email'])->first();
+        // Dùng bảng users trên SQL hiện tại và vẫn hỗ trợ schema có bảng members.
+        $member = Schema::hasTable('members')
+            ? Member::where('email', $data['email'])->first()
+            : User::where('email', $data['email'])
+                ->whereHas('role', fn ($query) => $query->whereIn('name', User::rolesForAccountType('member')))
+                ->first();
         if (! $member || ! Hash::check($data['password'], $member->password)) {
             return response()->json(['message' => 'Email hoặc mật khẩu không đúng.'], 401);
         }
