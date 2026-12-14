@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\Admin\AdminRegistrationController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\Admin\AdminProductController;
 use App\Http\Controllers\Api\Admin\AdminBrandController;
+use App\Http\Controllers\Api\Admin\MemberController as AdminMemberController;
 use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 
 // API người dùng
@@ -35,7 +36,7 @@ Route::prefix('user')->group(function () {
     });
 });
 
-// Quản lý User yêu cầu tài khoản admin hoạt động và token có quyền users:manage.
+// Quản lý tài khoản yêu cầu vai trò admin đang hoạt động và quyền users:manage.
 Route::middleware([
     'auth:sanctum',
     'user.type:admin',
@@ -43,6 +44,11 @@ Route::middleware([
     CheckAbilities::class.':users:manage',
 ])->prefix('admin')->group(function () {
     Route::apiResource('users', AdminUserController::class)->whereNumber('user');
+    Route::apiResource('members', AdminMemberController::class)
+        ->only(['index', 'show', 'update'])
+        ->where(['member' => '[0-9]+']);
+    Route::patch('/members/{member}/status', [AdminMemberController::class, 'updateStatus'])
+        ->whereNumber('member');
 });
 
 // ----- DANH MỤC -----
