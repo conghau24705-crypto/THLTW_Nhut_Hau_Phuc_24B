@@ -41,6 +41,9 @@ class AdminAuthController extends Controller
             if (in_array($admin->role, ['admin', 'editor', 'catalog-admin'], true)) {
                 $abilities[] = 'catalog:manage';
             }
+            if ($admin->role === 'admin') {
+                $abilities[] = 'users:manage';
+            }
 
             return $admin->createToken('admin-token', $abilities)->plainTextToken;
         });

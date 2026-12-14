@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\MemberAuthController;
 use App\Http\Controllers\Api\MemberProfileController;
 use App\Http\Controllers\Api\PasswordOtpController;
+use App\Http\Controllers\Api\UserAuthController;
 use App\Http\Middleware\ActiveAccount;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 use Illuminate\Http\Request;
@@ -16,11 +17,31 @@ use App\Http\Controllers\Api\Admin\AdminRegistrationController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\Admin\AdminProductController;
 use App\Http\Controllers\Api\Admin\AdminBrandController;
+use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 
 // API người dùng
 Route::get('/user', function (Request $request) {
-    return $request->user();
+    return $request->user()->makeHidden(['password', 'remember_token', 'reset_token', 'reset_expires']);
 })->middleware('auth:sanctum');
+
+Route::prefix('user')->group(function () {
+    Route::post('/login', [UserAuthController::class, 'login'])
+        ->middleware('throttle:5,1,user-login');
+
+    Route::middleware(['auth:sanctum', 'user.type:user', CheckAbilities::class.':user:self'])->group(function () {
+        Route::get('/me', [UserAuthController::class, 'me']);
+        Route::post('/logout', [UserAuthController::class, 'logout']);
+    });
+});
+
+Route::middleware([
+    'auth:sanctum',
+    'user.type:admin',
+    ActiveAccount::class.':admin',
+    CheckAbilities::class.':users:manage',
+])->prefix('admin')->group(function () {
+    Route::apiResource('users', AdminUserController::class)->whereNumber('user');
+});
 
 // ----- DANH MỤC -----
 Route::get('/categories', [CategoryController::class, 'index']);
@@ -69,11 +90,8 @@ Route::prefix('admin')->group(function () {
         Route::post('/password/otp', [PasswordOtpController::class, 'sendOtp']);
         Route::post('/password/change', [PasswordOtpController::class, 'changePassword']);
 
-        // Bật route đăng ký khi controller tạo tài khoản quản trị đã được ghép.
-        if (class_exists(AdminRegistrationController::class)) {
-            Route::post('/register', [AdminRegistrationController::class, 'register'])
-                ->middleware(ActiveAccount::class.':admin');
-        }
+        Route::post('/register', [AdminRegistrationController::class, 'register'])
+            ->middleware(ActiveAccount::class.':admin');
     });
 });
 

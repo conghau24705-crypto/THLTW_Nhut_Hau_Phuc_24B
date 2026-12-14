@@ -7,7 +7,9 @@ use App\Http\Requests\UpdateMemberProfileRequest;
 use App\Http\Resources\MemberResource;
 use App\Models\Member;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class MemberProfileController extends Controller
 {
@@ -18,8 +20,7 @@ class MemberProfileController extends Controller
         $member = $request->user();
         $data = $request->validated();
         unset($data['email']); // Email chỉ được gửi lại nguyên trạng, không cập nhật trong đợt này.
-        $oldAvatar = $member->avatar;
-
+        $avatarPath = null;
         if ($request->hasFile('avatar')) {
             $avatarPath = $request->file('avatar')->store('member-avatars', 'public');
             if ($avatarPath === false) {
@@ -29,11 +30,25 @@ class MemberProfileController extends Controller
             $data['avatar'] = $avatarPath;
         }
 
-        $member->fill($data);
-        $member->save();
+        try {
+            [$member, $oldAvatar] = DB::transaction(function () use ($member, $data): array {
+                $member = Member::query()->lockForUpdate()->findOrFail($member->getKey());
+                $oldAvatar = $member->avatar;
+
+                $member->forceFill($data)->save();
+
+                return [$member, $oldAvatar];
+            });
+        } catch (Throwable $exception) {
+            if ($avatarPath !== null) {
+                Storage::disk('public')->delete($avatarPath);
+            }
+
+            throw $exception;
+        }
 
         // Chỉ xóa ảnh cũ do tính năng này lưu, không xóa URL hoặc đường dẫn ngoài thư mục ảnh thành viên.
-        if ($request->hasFile('avatar') && is_string($oldAvatar) && str_starts_with($oldAvatar, 'member-avatars/')) {
+        if ($avatarPath !== null && is_string($oldAvatar) && str_starts_with($oldAvatar, 'member-avatars/')) {
             Storage::disk('public')->delete($oldAvatar);
         }
 

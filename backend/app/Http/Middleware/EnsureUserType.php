@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Admin;
 use App\Models\Member;
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,6 +16,7 @@ class EnsureUserType
         $classes = [
             'admin' => Admin::class,
             'member' => Member::class,
+            'user' => User::class,
         ];
 
         $user = $request->user();
