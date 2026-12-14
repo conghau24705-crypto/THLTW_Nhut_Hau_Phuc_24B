@@ -2,14 +2,16 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Member;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateMemberProfileRequest extends FormRequest
 {
     /** Chỉ cho phép thành viên đã đăng nhập gửi yêu cầu cập nhật hồ sơ của chính mình. */
     public function authorize(): bool
     {
-        return $this->user() !== null && $this->user() instanceof \App\Models\Member;
+        return $this->user() instanceof Member;
     }
 
     /** Khai báo các trường hồ sơ được phép cập nhật và điều kiện kiểm tra dữ liệu. */
@@ -17,9 +19,10 @@ class UpdateMemberProfileRequest extends FormRequest
     {
         return [
             'full_name' => ['sometimes', 'required', 'string', 'max:150'],
+            'email' => ['sometimes', 'email', 'max:150', Rule::in([$this->user()->email])],
             'phone' => ['sometimes', 'nullable', 'string', 'max:20'],
             'address' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'avatar' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'avatar' => ['sometimes', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 
@@ -30,6 +33,7 @@ class UpdateMemberProfileRequest extends FormRequest
             'full_name.required' => 'Vui lòng nhập họ tên.',
             'full_name.string' => 'Họ tên phải là chuỗi ký tự.',
             'full_name.max' => 'Họ tên không được vượt quá 150 ký tự.',
+            'email.in' => 'Không được thay đổi email.',
             'phone.string' => 'Số điện thoại phải là chuỗi ký tự.',
             'phone.max' => 'Số điện thoại không được vượt quá 20 ký tự.',
             'address.string' => 'Địa chỉ phải là chuỗi ký tự.',

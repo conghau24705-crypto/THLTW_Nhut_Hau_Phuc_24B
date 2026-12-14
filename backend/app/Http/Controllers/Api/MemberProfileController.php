@@ -17,6 +17,7 @@ class MemberProfileController extends Controller
         /** @var Member $member */
         $member = $request->user();
         $data = $request->validated();
+        unset($data['email']); // Email chỉ được gửi lại nguyên trạng, không cập nhật trong đợt này.
         $oldAvatar = $member->avatar;
 
         if ($request->hasFile('avatar')) {
