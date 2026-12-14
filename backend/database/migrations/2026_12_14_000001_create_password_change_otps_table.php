@@ -15,10 +15,10 @@ return new class extends Migration
             $table->string('email', 254);
             $table->char('code_digest', 64);
             $table->unsignedTinyInteger('attempts');
-            $table->timestamp('sent_at');
-            $table->timestamp('expires_at');
-            $table->timestamp('consumed_at')->nullable();
-            $table->timestamp('send_window_started_at');
+            $table->dateTime('sent_at');
+            $table->dateTime('expires_at');
+            $table->dateTime('consumed_at')->nullable();
+            $table->dateTime('send_window_started_at');
             $table->unsignedTinyInteger('send_count');
             $table->primary(['account_type', 'account_id']);
         });
