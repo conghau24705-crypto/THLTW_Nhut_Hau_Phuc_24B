@@ -53,17 +53,17 @@ Route::middleware([
 
 // ----- DANH MỤC -----
 Route::get('/categories', [CategoryController::class, 'index']);
-Route::get('/categories/id/{id}', [CategoryController::class, 'showById']);
+Route::get('/categories/id/{id}', [CategoryController::class, 'showById'])->whereNumber('id');
 Route::get('/categories/slug/{slug}', [CategoryController::class, 'showBySlug']);
 
 // ----- THƯƠNG HIỆU -----
 Route::get('/brands', [BrandController::class, 'index']);
-Route::get('/brands/id/{id}', [BrandController::class, 'showById']);
+Route::get('/brands/id/{id}', [BrandController::class, 'showById'])->whereNumber('id');
 Route::get('/brands/slug/{slug}', [BrandController::class, 'showBySlug']);
 
 // ----- SẢN PHẨM -----
 Route::get('/products', [ProductController::class, 'index']);
-Route::get('/products/id/{id}', [ProductController::class, 'showById']);
+Route::get('/products/id/{id}', [ProductController::class, 'showById'])->whereNumber('id');
 Route::get('/products/slug/{slug}', [ProductController::class, 'showBySlug']);
 
 
@@ -130,7 +130,7 @@ Route::middleware([
         });
 
     // CRUD danh mục
-    Route::apiResource('categories', AdminCategoryController::class);
+    Route::apiResource('categories', AdminCategoryController::class)->whereNumber('category');
 });
 
 // ----- QUẢN TRỊ SẢN PHẨM -----

@@ -17,17 +17,18 @@ class CategoryRequest extends FormRequest
     // Chuẩn hóa slug trước khi kiểm tra dữ liệu
     protected function prepareForValidation(): void
     {
-        $this->merge([
-            'slug' => Str::slug(
-                $this->input('slug') ?: (string) $this->input('name')
-            ),
-        ]);
+        $slug = $this->input('slug') ?: $this->input('name');
+
+        if (is_string($slug)) {
+            $this->merge(['slug' => Str::slug($slug)]);
+        }
     }
 
     public function rules(): array
     {
         // Lấy ID danh mục khi cập nhật
         $id = $this->route('category')?->id;
+        $presence = $this->isMethod('PATCH') ? ['sometimes', 'required'] : ['required'];
 
         // Kiểm tra danh mục cha
         $parentRules = [
@@ -46,14 +47,14 @@ class CategoryRequest extends FormRequest
             'parent_id' => $parentRules,
 
             'name' => [
-                'required',
+                ...$presence,
                 'string',
                 'max:150'
             ],
 
             // Kiểm tra trùng slug, kể cả danh mục đã xóa mềm
             'slug' => [
-                'required',
+                ...$presence,
                 'string',
                 'max:170',
                 Rule::unique('categories', 'slug')->ignore($id)
