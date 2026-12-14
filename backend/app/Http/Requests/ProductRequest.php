@@ -22,8 +22,8 @@ class ProductRequest extends FormRequest
         return [
             'name' => [$required, 'string', 'max:200'],
             'slug' => ['sometimes', 'nullable', 'string', 'max:200', $slug],
-            'category_id' => [$required, 'integer', Rule::exists('categories', 'id')],
-            'brand_id' => ['sometimes', 'nullable', 'integer', Rule::exists('brands', 'id')],
+            'category_id' => [$required, 'integer', Rule::exists('categories', 'id')->withoutTrashed()],
+            'brand_id' => ['sometimes', 'nullable', 'integer', Rule::exists('brands', 'id')->withoutTrashed()],
             'sku' => ['sometimes', 'nullable', 'string', 'max:100', $sku],
             'price' => [$required, 'numeric', 'decimal:0,2', 'between:0,9999999999.99'],
             'sale_price' => ['sometimes', 'nullable', 'numeric', 'decimal:0,2', 'between:0,9999999999.99'],
