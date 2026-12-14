@@ -7,6 +7,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class UserResource extends JsonResource
 {
+    // Chọn các trường hồ sơ được phép trả về cho API User và API quản trị tài khoản.
     public function toArray(Request $request): array
     {
         return [

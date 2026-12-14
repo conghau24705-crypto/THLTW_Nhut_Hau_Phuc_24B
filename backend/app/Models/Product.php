@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
 {
+    // Laravel ghi deleted_at và tự loại sản phẩm đã xóa mềm khỏi truy vấn thông thường.
     use SoftDeletes;
 
     protected $fillable = [

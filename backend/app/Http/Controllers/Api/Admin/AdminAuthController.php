@@ -33,10 +33,12 @@ class AdminAuthController extends Controller
             return response()->json(['message' => 'Tài khoản đã bị khóa.'], 403);
         }
 
+        // Lưu lần đăng nhập và cấp token trong cùng giao dịch.
         $token = DB::transaction(function () use ($admin): string {
             $admin->last_login = now();
             $admin->save();
 
+            // Quyền danh mục cấp theo vai trò. Chỉ vai trò admin có quyền quản lý User.
             $abilities = ['admin'];
             if (in_array($admin->role, ['admin', 'editor', 'catalog-admin'], true)) {
                 $abilities[] = 'catalog:manage';
@@ -56,11 +58,13 @@ class AdminAuthController extends Controller
         ]);
     }
 
+    // Dùng tài khoản đã được Sanctum xác thực để trả hồ sơ quản trị.
     public function me(Request $request): AdminResource
     {
         return new AdminResource($request->user());
     }
 
+    // Thu hồi token của phiên hiện tại, giữ các phiên khác của tài khoản.
     public function logout(Request $request): JsonResponse
     {
         $token = $request->user()->currentAccessToken();

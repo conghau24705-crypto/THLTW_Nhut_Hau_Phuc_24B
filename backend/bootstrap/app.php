@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Route dùng user.type để phân biệt các model Admin, Member và User sau xác thực.
         $middleware->alias([
             'user.type' => \App\Http\Middleware\EnsureUserType::class,
         ]);

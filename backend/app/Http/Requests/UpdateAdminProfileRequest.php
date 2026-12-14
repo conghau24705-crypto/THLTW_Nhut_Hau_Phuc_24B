@@ -6,6 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateAdminProfileRequest extends FormRequest
 {
+    // API sửa hồ sơ quản trị hiện chỉ nhận họ tên, tối đa 150 ký tự.
     public function rules(): array
     {
         return [

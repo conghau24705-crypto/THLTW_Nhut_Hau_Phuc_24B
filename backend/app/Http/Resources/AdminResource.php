@@ -7,6 +7,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class AdminResource extends JsonResource
 {
+    // Các trường hồ sơ dùng chung cho đăng nhập, xem hồ sơ và cập nhật quản trị viên.
     public function toArray(Request $request): array
     {
         return [

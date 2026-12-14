@@ -8,6 +8,7 @@ use App\Http\Resources\AdminResource;
 
 class AdminProfileController extends Controller
 {
+    // Sửa họ tên của quản trị viên đang đăng nhập. Mật khẩu đi qua luồng OTP riêng.
     public function update(UpdateAdminProfileRequest $request): AdminResource
     {
         $admin = $request->user();

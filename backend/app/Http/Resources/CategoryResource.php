@@ -23,6 +23,7 @@ class CategoryResource extends JsonResource
             'deleted_at' => $this->deleted_at,
             'is_deleted' => $this->trashed(),
 
+            // Chỉ trả quan hệ cha hoặc con nếu controller đã nạp quan hệ tương ứng.
             'parent' => new CategoryResource(
                 $this->whenLoaded('parent')
             ),

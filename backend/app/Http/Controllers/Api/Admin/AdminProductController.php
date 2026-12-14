@@ -26,11 +26,13 @@ class AdminProductController extends Controller
         return new AdminProductResource($product->load(['category', 'brand']));
     }
 
+    // Thùng rác chỉ lấy sản phẩm đã xóa mềm và trả kết quả theo từng trang.
     public function trash(): AnonymousResourceCollection
     {
         return AdminProductResource::collection($this->query->paginateTrashedForAdmin());
     }
 
+    // Khóa sản phẩm trong thùng rác trong lúc khôi phục để xử lý các yêu cầu đồng thời.
     public function restore(int $id): AdminProductResource
     {
         return DB::transaction(function () use ($id): AdminProductResource {

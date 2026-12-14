@@ -74,6 +74,7 @@ class CategoryController extends Controller
     {
         $data = $request->validated();
 
+        // Kiểm tra cây danh mục và lưu cha mới trong cùng giao dịch.
         return DB::transaction(function () use ($category, $data): CategoryResource {
             $category = Category::query()->lockForUpdate()->findOrFail($category->getKey());
 

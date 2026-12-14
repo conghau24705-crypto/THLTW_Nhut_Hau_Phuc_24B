@@ -13,6 +13,7 @@ class EnsureUserType
 {
     public function handle(Request $request, Closure $next, string $type): Response
     {
+        // Đối chiếu model mà Sanctum xác thực với kiểu tài khoản yêu cầu trên route.
         $classes = [
             'admin' => Admin::class,
             'member' => Member::class,

@@ -15,6 +15,7 @@ return new class extends Migration
             $table->string('email', 254);
             $table->char('code_digest', 64);
             $table->unsignedTinyInteger('attempts');
+            // Lưu các mốc thời gian OTP bằng DATETIME trên MySQL/MariaDB.
             $table->dateTime('sent_at');
             $table->dateTime('expires_at');
             $table->dateTime('consumed_at')->nullable();

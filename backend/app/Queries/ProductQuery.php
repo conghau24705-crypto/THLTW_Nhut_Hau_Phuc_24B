@@ -21,6 +21,7 @@ class ProductQuery
     }
 
     // Lấy các sản phẩm đã xóa mềm, mới xóa hiển thị trước.
+    // Lấy sản phẩm trong thùng rác, ưu tiên sản phẩm vừa bị xóa.
     public function paginateTrashedForAdmin(): LengthAwarePaginator
     {
         return Product::onlyTrashed()

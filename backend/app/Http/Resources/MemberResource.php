@@ -7,6 +7,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class MemberResource extends JsonResource
 {
+    // Định dạng hồ sơ thành viên dùng cho các API đăng ký, xác thực và cập nhật hồ sơ.
     public function toArray(Request $request): array
     {
         return [

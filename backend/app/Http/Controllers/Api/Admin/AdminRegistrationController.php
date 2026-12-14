@@ -14,8 +14,10 @@ class AdminRegistrationController extends Controller
 {
     public function register(AdminRegisterRequest $request): JsonResponse
     {
+        // Chỉ nhận dữ liệu đã qua xác thực đầu vào. Model Admin tự băm mật khẩu khi gán.
         $admin = (new Admin())->forceFill($request->validated());
 
+        // Bắt lỗi trùng tên tại CSDL cả khi hai yêu cầu tạo cùng username đồng thời.
         try {
             $admin->save();
         } catch (UniqueConstraintViolationException) {

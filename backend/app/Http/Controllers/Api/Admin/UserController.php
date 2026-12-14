@@ -17,6 +17,7 @@ class UserController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
+        // Nạp vai trò cùng danh sách và giới hạn mỗi trang tối đa 50 tài khoản.
         $users = User::with('role')
             ->orderByDesc('id')
             ->paginate(max(1, min($request->integer('per_page', 15), 50)));
@@ -33,6 +34,7 @@ class UserController extends Controller
     {
         $data = $request->validated();
 
+        // Tài khoản mới mặc định có vai trò thành viên và trạng thái hoạt động.
         $user = DB::transaction(function () use ($data): User {
             $memberRole = Role::firstOrCreate(['name' => Role::MEMBER]);
             $user = (new User())->forceFill($data + [
@@ -65,9 +67,11 @@ class UserController extends Controller
     private function updateAccount(User $user, array $data): User
     {
         return DB::transaction(function () use ($user, $data): User {
+            // Khóa cùng bản ghi như luồng đăng nhập để đồng bộ cập nhật và cấp token.
             $user = User::query()->lockForUpdate()->findOrFail($user->getKey());
             $user->forceFill($data);
 
+            // Buộc đăng nhập lại bằng email mới, hoặc dừng mọi phiên khi tài khoản bị khóa.
             if ($user->isDirty('email') || ! $user->isActive()) {
                 $user->tokens()->delete();
             }

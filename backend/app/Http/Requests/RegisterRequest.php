@@ -11,6 +11,7 @@ class RegisterRequest extends FormRequest
         return true;
     }
 
+    // Kiểm tra email duy nhất trong bảng members và yêu cầu password_confirmation.
     public function rules(): array
     {
         return [

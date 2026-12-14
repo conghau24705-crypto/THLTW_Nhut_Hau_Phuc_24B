@@ -24,6 +24,7 @@ Route::get('/user', function (Request $request) {
     return $request->user()->makeHidden(['password', 'remember_token', 'reset_token', 'reset_expires']);
 })->middleware('auth:sanctum');
 
+// API tài khoản User dùng token user:self để xem hồ sơ và đăng xuất.
 Route::prefix('user')->group(function () {
     Route::post('/login', [UserAuthController::class, 'login'])
         ->middleware('throttle:5,1,user-login');
@@ -34,6 +35,7 @@ Route::prefix('user')->group(function () {
     });
 });
 
+// Quản lý User yêu cầu tài khoản admin hoạt động và token có quyền users:manage.
 Route::middleware([
     'auth:sanctum',
     'user.type:admin',
@@ -87,6 +89,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/me', [AdminAuthController::class, 'me']);
         Route::patch('/me', [AdminProfileController::class, 'update']);
         Route::post('/logout', [AdminAuthController::class, 'logout']);
+        // Dùng chung luồng OTP với thành viên, lấy tài khoản Admin từ token hiện tại.
         Route::post('/password/otp', [PasswordOtpController::class, 'sendOtp']);
         Route::post('/password/change', [PasswordOtpController::class, 'changePassword']);
 
@@ -107,6 +110,7 @@ Route::middleware([
         ->controller(AdminCategoryController::class)
         ->group(function () {
 
+            // Khai báo route thùng rác trước apiResource để 'trash' được nhận đúng.
             // Danh sách danh mục đã xóa mềm
             Route::get('trash', 'trash');
 

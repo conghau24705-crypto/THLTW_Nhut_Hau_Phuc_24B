@@ -30,11 +30,13 @@ class MemberProfileController extends Controller
             $data['avatar'] = $avatarPath;
         }
 
+        // Nếu giao dịch ghi hồ sơ thất bại, dọn ảnh vừa tải lên.
         try {
             [$member, $oldAvatar] = DB::transaction(function () use ($member, $data): array {
                 $member = Member::query()->lockForUpdate()->findOrFail($member->getKey());
                 $oldAvatar = $member->avatar;
 
+                // Dữ liệu đã được Form Request lọc. Đường dẫn ảnh do máy chủ tạo.
                 $member->forceFill($data)->save();
 
                 return [$member, $oldAvatar];

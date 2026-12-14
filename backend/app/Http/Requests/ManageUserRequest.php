@@ -10,6 +10,7 @@ class ManageUserRequest extends FormRequest
     public function rules(): array
     {
         $user = $this->route('user');
+        // Khi tạo phải gửi tên và email. Khi sửa, chỉ kiểm tra các trường được gửi.
         $presence = $user ? ['sometimes', 'required'] : ['required'];
 
         $rules = [
@@ -20,6 +21,7 @@ class ManageUserRequest extends FormRequest
             'status' => ['sometimes', 'required', 'boolean'],
         ];
 
+        // API quản lý yêu cầu mật khẩu khi tạo tài khoản.
         if (! $user) {
             $rules['password'] = ['required', 'string', 'min:8', 'regex:/\A[^\x00]{1,72}\z/s', 'confirmed'];
         }

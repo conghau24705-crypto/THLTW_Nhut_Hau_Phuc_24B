@@ -13,6 +13,7 @@ class Brand extends Model
     // Bảng brands không có created_at và updated_at
     public $timestamps = false;
 
+    // Khai báo các cột được phép gán hàng loạt qua create() và update().
     protected $fillable = [
         'name',
         'slug',
