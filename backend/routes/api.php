@@ -182,3 +182,7 @@ Route::middleware($catalogMiddleware)->group(function () {
             ->where(['product' => '[0-9]+']);
     });
 });
+
+// Hóa đơn: danh sách, chi tiết, trạng thái đơn và thanh toán.
+require __DIR__.'/orders.php';
+require __DIR__.'/order-details.php';
