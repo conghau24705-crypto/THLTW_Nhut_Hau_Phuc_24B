@@ -7,7 +7,9 @@ use App\Http\Resources\AdminProductResource;
 use App\Models\Product;
 use App\Queries\ProductQuery;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class AdminProductController extends Controller
 {
@@ -41,5 +43,23 @@ class AdminProductController extends Controller
 
             return new AdminProductResource($product->load(['category', 'brand']));
         });
+    }
+
+    public function forceDelete(int $id): Response
+    {
+        DB::transaction(function () use ($id): void {
+            $product = Product::onlyTrashed()->lockForUpdate()->findOrFail($id);
+
+            // Database nhập từ SQL cũ có thể còn đơn hàng tham chiếu sản phẩm.
+            abort_if(
+                Schema::hasTable('order_items') && DB::table('order_items')->where('product_id', $id)->exists(),
+                409,
+                'Sản phẩm đang được sử dụng trong đơn hàng.'
+            );
+
+            $product->forceDelete();
+        });
+
+        return response()->noContent();
     }
 }

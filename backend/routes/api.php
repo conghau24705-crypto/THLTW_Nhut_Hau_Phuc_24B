@@ -153,6 +153,8 @@ Route::middleware([
         Route::get('/products/trash', [AdminProductController::class, 'trash']);
         Route::patch('/products/{id}/restore', [AdminProductController::class, 'restore'])
             ->whereNumber('id');
+        Route::delete('/products/{id}/force-delete', [AdminProductController::class, 'forceDelete'])
+            ->whereNumber('id');
 
         Route::apiResource('products', AdminProductController::class)
             ->only(['index', 'show'])
