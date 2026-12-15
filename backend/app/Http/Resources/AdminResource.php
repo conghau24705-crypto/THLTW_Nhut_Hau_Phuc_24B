@@ -15,6 +15,8 @@ class AdminResource extends JsonResource
             'username' => $this->username,
             'full_name' => $this->full_name,
             'email' => $this->email,
+            'phone' => $this->phone,
+            'address' => $this->address,
             'role' => $this->role,
             'status' => $this->status,
             'last_login' => $this->last_login?->format('Y-m-d H:i:s'),
