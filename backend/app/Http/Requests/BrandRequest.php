@@ -16,11 +16,11 @@ class BrandRequest extends FormRequest
     // Tự động chuẩn hóa hoặc tạo slug từ name
     protected function prepareForValidation(): void
     {
-        $this->merge([
-            'slug' => Str::slug(
-                $this->input('slug') ?: (string) $this->input('name')
-            ),
-        ]);
+        $slug = $this->input('slug') ?: $this->input('name');
+
+        if (is_string($slug)) {
+            $this->merge(['slug' => Str::slug($slug)]);
+        }
     }
 
     public function rules(): array
@@ -31,15 +31,17 @@ class BrandRequest extends FormRequest
             ? $brand->id
             : ($this->route('id') ?? $brand);
 
+        $presence = $this->isMethod('PATCH') ? ['sometimes', 'required'] : ['required'];
+
         return [
             'name' => [
-                'required',
+                ...$presence,
                 'string',
                 'max:150',
             ],
 
             'slug' => [
-                'required',
+                ...$presence,
                 'string',
                 'max:170',
                 Rule::unique('brands', 'slug')->ignore($id),

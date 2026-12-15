@@ -18,7 +18,16 @@ class CategoryResource extends JsonResource
             'parent_id' => $this->parent_id,
             'sort_order' => $this->sort_order,
             'status' => $this->status,
-            'parent' => new CategoryResource($this->whenLoaded('parent')),
+
+            // Thông tin xóa mềm
+            'deleted_at' => $this->deleted_at,
+            'is_deleted' => $this->trashed(),
+
+            // Chỉ trả quan hệ cha hoặc con nếu controller đã nạp quan hệ tương ứng.
+            'parent' => new CategoryResource(
+                $this->whenLoaded('parent')
+            ),
+
             'children' => CategoryResource::collection(
                 $this->whenLoaded('children')
             ),

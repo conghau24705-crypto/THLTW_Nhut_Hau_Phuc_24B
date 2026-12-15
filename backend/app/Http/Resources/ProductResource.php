@@ -7,6 +7,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class ProductResource extends JsonResource
 {
+    // Định dạng sản phẩm, kèm tên danh mục và thương hiệu nếu có.
     public function toArray(Request $request): array
     {
         return [
