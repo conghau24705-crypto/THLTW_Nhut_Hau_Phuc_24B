@@ -2,7 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\CustomerAccount;
+use App\Models\Member;
 use App\Models\Order;
+use App\Models\Product;
+use App\Models\User;
 use App\Models\OrderStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -11,9 +15,9 @@ class OrderDetailService
 {
     public const PAID = 1;
 
-    public function find(int $orderId, ?int $userId = null): Order
+    public function find(int $orderId, User|Member|null $account = null): Order
     {
-        $order = $this->orders($orderId, $userId)->first();
+        $order = $this->orders($orderId, $account)->first();
         abort_if($order === null, 404, 'Không tìm thấy hóa đơn.');
 
         return $order;
@@ -24,9 +28,9 @@ class OrderDetailService
         return $this->transition($orderId, $next);
     }
 
-    public function cancel(int $orderId, int $userId): Order
+    public function cancel(int $orderId, User|Member $account): Order
     {
-        return $this->transition($orderId, OrderStatus::Cancelled, $userId);
+        return $this->transition($orderId, OrderStatus::Cancelled, $account);
     }
 
     public function markPaid(int $orderId): Order
@@ -55,11 +59,11 @@ class OrderDetailService
         });
     }
 
-    private function transition(int $orderId, OrderStatus $next, ?int $userId = null): Order
+    private function transition(int $orderId, OrderStatus $next, User|Member|null $account = null): Order
     {
-        return DB::transaction(function () use ($orderId, $next, $userId): Order {
+        return DB::transaction(function () use ($orderId, $next, $account): Order {
             // Kiểm tra trạng thái sau khi khóa đơn để hủy và xác nhận không ghi đè nhau.
-            $order = $this->lockOrder($orderId, $userId);
+            $order = $this->lockOrder($orderId, $account);
             $current = $this->status($order);
             if ($current === $next && $next !== OrderStatus::Cancelled) {
                 return $order;
@@ -75,23 +79,30 @@ class OrderDetailService
 
             abort_unless($current->canChangeTo($next), 409, 'Không thể chuyển đơn sang trạng thái yêu cầu.');
 
+            if ($next === OrderStatus::Cancelled && $order->stock_reserved) {
+                foreach ($order->items()->orderBy('product_id')->get() as $item) {
+                    Product::withTrashed()->whereKey($item->product_id)->increment('stock', $item->quantity);
+                }
+                $order->stock_reserved = false;
+            }
+
             $order->status = $next->value;
             $order->save();
-            $this->recordHistory($order, $next, $next === OrderStatus::Cancelled ? 'User đã hủy đơn.' : null);
+            $this->recordHistory($order, $next, $next === OrderStatus::Cancelled ? 'Người mua đã hủy đơn.' : null);
 
             return $order;
         });
     }
 
-    private function orders(int $orderId, ?int $userId = null): Builder
+    private function orders(int $orderId, User|Member|null $account = null): Builder
     {
         return Order::query()->whereKey($orderId)
-            ->when($userId !== null, fn (Builder $query) => $query->where('user_id', $userId));
+            ->when($account !== null, fn (Builder $query) => $query->where(CustomerAccount::owner($account)));
     }
 
-    private function lockOrder(int $orderId, ?int $userId = null): Order
+    private function lockOrder(int $orderId, User|Member|null $account = null): Order
     {
-        $order = $this->orders($orderId, $userId)->lockForUpdate()->first();
+        $order = $this->orders($orderId, $account)->lockForUpdate()->first();
         abort_if($order === null, 404, 'Không tìm thấy hóa đơn.');
 
         return $order;

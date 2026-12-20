@@ -57,6 +57,12 @@ class AdminProductController extends Controller
                 'Sản phẩm đang được sử dụng trong đơn hàng.'
             );
 
+            abort_if(
+                Schema::hasTable('cart_items') && DB::table('cart_items')->where('product_id', $id)->exists(),
+                409,
+                'Sản phẩm vẫn còn trong giỏ hàng.'
+            );
+
             $product->forceDelete();
         });
 

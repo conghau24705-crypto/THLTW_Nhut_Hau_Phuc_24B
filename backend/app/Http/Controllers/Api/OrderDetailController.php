@@ -18,7 +18,7 @@ class OrderDetailController extends Controller
 
     public function show(Request $request, int $order): OrderDetailResource
     {
-        return $this->detail($this->orders->find($order, $request->user()->getKey()));
+        return $this->detail($this->orders->find($order, $request->user()));
     }
 
     public function showForAdmin(int $order): OrderDetailResource
@@ -44,7 +44,7 @@ class OrderDetailController extends Controller
 
     public function cancel(Request $request, int $order): OrderDetailResource
     {
-        return $this->detail($this->orders->cancel($order, $request->user()->getKey()));
+        return $this->detail($this->orders->cancel($order, $request->user()));
     }
 
     private function detail(Order $order): OrderDetailResource

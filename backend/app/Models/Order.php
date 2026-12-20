@@ -21,6 +21,8 @@ class Order extends Model
     {
         return [
             'user_id' => 'integer',
+            'member_id' => 'integer',
+            'stock_reserved' => 'boolean',
             'total' => 'decimal:2',
             'status' => 'integer',
             'payment_status' => 'integer',

@@ -4,12 +4,13 @@ use App\Http\Controllers\Api\OrderDetailController;
 use App\Http\Middleware\ActiveAccount;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
+use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
 
-// User chỉ xem và hủy hóa đơn của chính mình.
+// Người mua chỉ xem và hủy hóa đơn của chính mình.
 Route::prefix('orders')->middleware([
     'auth:sanctum',
-    'user.type:user',
-    CheckAbilities::class.':user:self',
+    'user.type:customer',
+    CheckForAnyAbility::class.':member,user:self',
 ])->controller(OrderDetailController::class)->group(function () {
     Route::get('{order}', 'show')->whereNumber('order');
     Route::patch('{order}/cancel', 'cancel')->whereNumber('order');

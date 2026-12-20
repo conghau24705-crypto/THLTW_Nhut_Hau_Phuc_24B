@@ -4,10 +4,13 @@ use App\Http\Controllers\Api\OrderController;
 use App\Http\Middleware\ActiveAccount;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
+use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
 
-// User chỉ xem hóa đơn của chính mình bằng token user:self.
-Route::get('/orders', [OrderController::class, 'index'])
-    ->middleware(['auth:sanctum', 'user.type:user', CheckAbilities::class.':user:self']);
+// Người mua xem các đơn của mình và có thể đặt hàng từ giỏ.
+Route::middleware(['auth:sanctum', 'user.type:customer', CheckForAnyAbility::class.':member,user:self'])->group(function () {
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::post('/orders', [OrderController::class, 'store']);
+});
 
 // Chỉ quản trị viên đang hoạt động có token quản trị mới xem được mọi hóa đơn.
 Route::get('/admin/orders', [OrderController::class, 'adminIndex'])

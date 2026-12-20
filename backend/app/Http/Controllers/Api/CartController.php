@@ -9,8 +9,8 @@ use App\Http\Resources\CartItemResource;
 use App\Http\Resources\CartResource;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\CustomerAccount;
 use App\Models\Product;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -23,7 +23,7 @@ class CartController extends Controller
     // Nếu họ chưa từng thêm sản phẩm, API trả items: [] và chưa tạo bản ghi giỏ.
     public function show(Request $request): CartResource
     {
-        $cart = Cart::where('user_id', $request->user()->getKey())
+        $cart = Cart::where(CustomerAccount::owner($request->user()))
             ->with('items.product')
             ->first();
 
@@ -37,8 +37,8 @@ class CartController extends Controller
         $data = $request->validated();
 
         [$item, $created] = DB::transaction(function () use ($request, $data): array {
-            $userId = $this->lockUser($request);
-            $cart = Cart::firstOrCreate(['user_id' => $userId]);
+            CustomerAccount::lock($request->user());
+            $cart = Cart::firstOrCreate(CustomerAccount::owner($request->user()));
             // Tìm dòng của sản phẩm trong giỏ. Nếu chưa có, chỉ chuẩn bị dòng mới để lưu sau khi kiểm tra.
             $item = $cart->items()->firstOrNew(['product_id' => $data['product_id']]);
             $quantity = ($item->quantity ?? 0) + (int) $data['quantity'];
@@ -60,7 +60,8 @@ class CartController extends Controller
     {
         $quantity = (int) $request->validated('quantity');
         $cartItem = DB::transaction(function () use ($request, $item, $quantity): CartItem {
-            $cartItem = $this->ownedItem($this->lockUser($request), $item);
+            CustomerAccount::lock($request->user());
+            $cartItem = $this->ownedItem($request, $item);
             if ($quantity > $cartItem->quantity) {
                 $this->productForIncrease((int) $cartItem->product_id, $quantity);
             }
@@ -78,7 +79,8 @@ class CartController extends Controller
     public function destroy(Request $request, int $item): Response
     {
         DB::transaction(function () use ($request, $item): void {
-            $this->ownedItem($this->lockUser($request), $item)->delete();
+            CustomerAccount::lock($request->user());
+            $this->ownedItem($request, $item)->delete();
         }, 3);
 
         return response()->noContent();
@@ -89,28 +91,19 @@ class CartController extends Controller
     public function clear(Request $request): Response
     {
         DB::transaction(function () use ($request): void {
-            $cart = Cart::where('user_id', $this->lockUser($request))->first();
+            CustomerAccount::lock($request->user());
+            $cart = Cart::where(CustomerAccount::owner($request->user()))->first();
             $cart?->items()->delete();
         }, 3);
 
         return response()->noContent();
     }
 
-    // Cho mỗi tài khoản xử lý từng yêu cầu ghi giỏ một. Nếu hai yêu cầu đến cùng lúc,
-    // yêu cầu sau đợi yêu cầu trước lưu xong rồi mới đọc và cập nhật giỏ.
-    private function lockUser(Request $request): int
-    {
-        $user = User::query()->lockForUpdate()->findOrFail($request->user()->getKey());
-        abort_unless($user->isActive(), 403, 'Tài khoản đã bị khóa.');
-
-        return (int) $user->getKey();
-    }
-
     // Tìm dòng hàng theo ID trong phạm vi giỏ của chính người đang đăng nhập.
     // ID sai hoặc ID thuộc giỏ người khác đều cho kết quả 404.
-    private function ownedItem(int $userId, int $itemId): CartItem
+    private function ownedItem(Request $request, int $itemId): CartItem
     {
-        return CartItem::whereHas('cart', fn ($cart) => $cart->where('user_id', $userId))
+        return CartItem::whereHas('cart', fn ($cart) => $cart->where(CustomerAccount::owner($request->user())))
             ->findOrFail($itemId);
     }
 

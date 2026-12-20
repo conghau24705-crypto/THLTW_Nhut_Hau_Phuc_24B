@@ -18,12 +18,14 @@ class EnsureUserType
             'admin' => Admin::class,
             'member' => Member::class,
             'user' => User::class,
+            'customer' => null,
         ];
 
         $user = $request->user();
         $class = $classes[$type] ?? null;
 
-        if (! $class || ! $user instanceof $class) {
+        $matches = $type === 'customer' ? $user instanceof Member || $user instanceof User : $class && $user instanceof $class;
+        if (! $matches) {
             return response()->json(['message' => 'Bạn không có quyền truy cập chức năng này.'], 403);
         }
 

@@ -22,7 +22,7 @@ class MemberAuthController extends Controller
                 fn () => Member::create($request->validated())
             );
 
-            return [$member, $member->createToken('member-token')->plainTextToken];
+            return [$member, $member->createToken('member-token', ['member'])->plainTextToken];
         });
 
         return response()->json([

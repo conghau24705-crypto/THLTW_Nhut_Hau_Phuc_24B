@@ -2,11 +2,11 @@
 
 use App\Http\Controllers\Api\CartController;
 use Illuminate\Support\Facades\Route;
-use Laravel\Sanctum\Http\Middleware\CheckAbilities;
+use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
 
-// Tất cả đường dẫn bên dưới thuộc /api/cart và yêu cầu token đăng nhập của User.
+// Tất cả đường dẫn bên dưới thuộc /api/cart và yêu cầu token đăng nhập của người mua.
 Route::prefix('cart')
-    ->middleware(['auth:sanctum', 'user.type:user', CheckAbilities::class.':user:self'])
+    ->middleware(['auth:sanctum', 'user.type:customer', CheckForAnyAbility::class.':member,user:self'])
     ->controller(CartController::class)
     ->group(function (): void {
         // Xem giỏ của User đang đăng nhập.

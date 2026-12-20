@@ -10,7 +10,7 @@ class Cart extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $fillable = ['user_id'];
+    protected $fillable = ['user_id', 'member_id'];
 
     // Dùng user_id của giỏ để tìm tài khoản sở hữu giỏ này.
     public function user(): BelongsTo
