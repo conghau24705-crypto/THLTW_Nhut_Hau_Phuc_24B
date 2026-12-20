@@ -13,11 +13,13 @@ class CartItem extends Model
 
     protected $casts = ['quantity' => 'integer'];
 
+    // Dùng cart_id để tìm giỏ đang chứa dòng hàng.
     public function cart(): BelongsTo
     {
         return $this->belongsTo(Cart::class);
     }
 
+    // Dùng product_id để tìm sản phẩm. Laravel sẽ bỏ qua sản phẩm đã xóa mềm.
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);

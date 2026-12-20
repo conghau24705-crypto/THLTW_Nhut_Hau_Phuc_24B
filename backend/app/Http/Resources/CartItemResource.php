@@ -7,6 +7,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class CartItemResource extends JsonResource
 {
+    // Chuẩn bị thông tin cho một dòng hàng, gồm ID dùng để sửa hoặc xóa, số lượng và dữ liệu sản phẩm.
+    // Nếu sản phẩm đã bị xóa mềm, dòng hàng vẫn trả về để người dùng có thể xóa khỏi giỏ.
     public function toArray(Request $request): array
     {
         $product = $this->product;

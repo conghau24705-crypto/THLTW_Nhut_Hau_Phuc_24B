@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Tạo hai bảng giỏ hàng nếu database chưa có. Với bảng đã nhập từ SQL, kiểm tra khóa chống trùng.
     public function up(): void
     {
         $hasCarts = Schema::hasTable('carts');
@@ -14,7 +15,7 @@ return new class extends Migration
         $addCartUnique = $hasCarts && ! Schema::hasIndex('carts', ['user_id'], 'unique');
         $addItemUnique = $hasItems && ! Schema::hasIndex('cart_items', ['cart_id', 'product_id'], 'unique');
 
-        // Kiểm tra cả hai bảng trước khi sửa schema của cơ sở dữ liệu đã nhập SQL.
+        // Dừng trước khi sửa bảng nếu một người có nhiều giỏ hoặc một sản phẩm có nhiều dòng trong cùng giỏ.
         if ($addCartUnique && DB::table('carts')->whereNotNull('user_id')->groupBy('user_id')
             ->havingRaw('COUNT(*) > 1')->exists()) {
             throw new RuntimeException('Bảng carts có nhiều giỏ cho cùng một User. Cần thống nhất cách xử lý dữ liệu trước khi chạy migration.');
@@ -49,6 +50,7 @@ return new class extends Migration
         }
     }
 
+    // Khi quay lại phiên bản trước, chỉ bỏ bảng hoặc khóa được tạo bởi migration này.
     public function down(): void
     {
         // Bảng từ SQL có sẵn được giữ lại khi hoàn tác migration.

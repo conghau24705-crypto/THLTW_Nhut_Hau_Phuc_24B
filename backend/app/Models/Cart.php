@@ -12,11 +12,13 @@ class Cart extends Model
 
     protected $fillable = ['user_id'];
 
+    // Dùng user_id của giỏ để tìm tài khoản sở hữu giỏ này.
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    // Tìm tất cả dòng hàng có cart_id trỏ về giỏ này.
     public function items(): HasMany
     {
         return $this->hasMany(CartItem::class);
