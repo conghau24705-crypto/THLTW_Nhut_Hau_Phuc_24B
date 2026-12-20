@@ -186,3 +186,6 @@ Route::middleware($catalogMiddleware)->group(function () {
 // Hóa đơn: danh sách, chi tiết, trạng thái đơn và thanh toán.
 require __DIR__.'/orders.php';
 require __DIR__.'/order-details.php';
+
+// Giỏ hàng của người dùng.
+require __DIR__.'/cart.php';
