@@ -1,0 +1,107 @@
+.admin-dark {
+  --admin-ink: #f7f9f9;
+  --admin-muted: #ccd8db;
+  --admin-accent: #c3e2d1;
+  --admin-line: #d6e7ee33;
+  --admin-panel: #111e2ac4;
+  --glass-edge: #d6e7ee3c;
+  --glass-radius: 20px;
+  color-scheme: dark;
+  color: var(--admin-ink);
+  background: #1a2732;
+}
+
+.admin-glass { grid-template-columns: 202px minmax(0, 1fr); gap: 18px; padding: 22px; }
+
+.admin-scene { position: relative; isolation: isolate; }
+
+.admin-scene::before, .admin-scene::after, .dashboard-rain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.admin-scene::before {
+  z-index: -3;
+  content: "";
+  background: linear-gradient(#272f3a, #303c48);
+}
+
+.admin-scene::after {
+  z-index: -2;
+  content: "";
+  background: var(--admin-scene-shade, linear-gradient(90deg, #111b2542, #111b251a 63%, transparent 84%)),
+    url("/admin-gundam-rain.webp") right bottom / 100% auto no-repeat;
+}
+
+@media (min-width: 721px) and (min-aspect-ratio: 17/10) {
+  .admin-scene::before {
+    inset: -24px;
+    background: url("/admin-gundam-rain.webp") center bottom / cover;
+    filter: blur(22px) brightness(0.78);
+  }
+  .admin-scene::after {
+    left: auto;
+    width: 167dvh;
+    mask-image: linear-gradient(to right, transparent, black 13%);
+  }
+}
+
+@media (min-width: 721px) and (max-aspect-ratio: 1479/1063) {
+  .admin-scene::after {
+    top: auto;
+    aspect-ratio: 1479 / 1063;
+    mask-image: linear-gradient(to bottom, transparent, black 12%);
+  }
+}
+
+.dashboard-rain { z-index: -1; width: 100%; height: 100%; }
+.admin-glass-panel,
+.admin-glass .admin-topbar,
+.admin-glass .admin-sidebar,
+.admin-glass .dashboard-metric,
+.admin-glass .dashboard-panel,
+.admin-glass .admin-dialog {
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--glass-radius);
+  background: #15243194;
+  backdrop-filter: blur(var(--glass-blur, 9px));
+  box-shadow: 0 12px 30px #0a141a30, inset 0 1px #ffffff16;
+}
+
+.admin-glass :where(.admin-sidebar, .admin-topbar, .dashboard-metric, #don-gan-day, #trang-thai-don, .admin-appearance-preview) {
+  --glass-blur: var(--dashboard-blur);
+}
+
+.admin-glass .admin-secondary:hover { background: #ffffff1f; }
+.admin-app .admin-dark :focus-visible { outline-color: var(--admin-accent); }
+.admin-dark .admin-brand-mark { background: transparent; }
+.admin-glass .admin-main { padding: 37px 0 26px; }
+.admin-glass .admin-main:has(.dashboard-metrics) { width: min(100%, 885px); margin-inline: 0; }
+.admin-glass .dashboard-heading { margin-bottom: 27px; text-shadow: 0 2px 16px #0e1522; }
+.admin-glass .dashboard-metrics { gap: 12px; margin-bottom: 16px; }
+.admin-glass .dashboard-metric { background: #20313f82; min-height: 122px; }
+.admin-glass .dashboard-panel { background: var(--admin-panel); }
+.admin-glass .status-panel { background: #172632a8; }
+.admin-glass .admin-dialog { background: #152431eb; }
+.admin-glass .order-table th { background: #bbd5ea17; }
+.admin-glass .order-table td, .admin-glass .order-table th, .admin-glass .admin-pagination { border-top-color: #caddeb24; }
+.admin-glass .order-table tbody tr:hover { background: #d9eeff14; }
+.admin-glass .status-track { background: #deedf329; }
+.admin-glass .order-table { min-width: 550px; }
+.admin-dark .admin-primary { background: #c3e2d1; color: #162e28; }
+.admin-dark .admin-primary:hover { background: #d7eee3; }
+.admin-glass :is(.recent-heading select, .admin-filters input, .admin-filters select, .admin-form-field input, .admin-form-field select, .admin-form-field textarea) { background: #263743; color: #ecf3f4; }
+.admin-glass .admin-filters input::placeholder { color: #bfced4; }
+.admin-glass .catalog-navigation a:hover { background: #a7dec626; }
+.admin-glass .catalog-navigation a[aria-current] { background: #20313fe6; }
+
+@media (min-width: 1161px) {
+  .admin-glass .dashboard-grid { grid-template-columns: minmax(0, 1fr) 215px; gap: 14px; }
+}
+
+@media (max-width: 720px) {
+  .admin-glass { padding: 12px; }
+  .admin-scene::after { background-position: 70% bottom; background-size: auto, cover; }
+  .admin-glass .admin-main { padding-top: 24px; }
+}

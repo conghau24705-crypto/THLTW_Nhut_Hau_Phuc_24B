@@ -1,0 +1,35 @@
+.admin-topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 70px; padding-inline: clamp(18px, 3.4vw, 48px); background: #f8f9f4; border-bottom: 1px solid var(--admin-line); }
+.topbar-start, .topbar-actions, .admin-profile { display: flex; align-items: center; gap: 12px; }
+.topbar-label { font-size: 14px; font-weight: 650; }
+.demo-label { background: #ebf0eb; border: 1px solid #dbe4dc; border-radius: 20px; padding: 4px 9px; white-space: nowrap; color: #4b6458; font-size: 11px; font-weight: 650; }
+.admin-profile { min-height: 44px; gap: 8px; padding: 4px 6px; border-radius: 8px; color: var(--admin-ink); text-decoration: none; font-size: 13px; font-weight: 650; }
+.admin-profile:hover { background: #e7efe8; }
+.profile-avatar { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 50%; background: #d6e6db; color: #21493f; font-size: 10px; font-weight: 750; }
+.admin-sidebar-toggle { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; font-size: 19px; }
+.admin-sidebar-toggle:hover { background: #e5eee5; }
+
+.admin-menu-toggle { display: none; }
+
+@media (max-width: 720px) {
+  .admin-topbar { min-height: 61px; }
+  .admin-menu-toggle { display: block; width: 44px; height: 44px; border-radius: 8px; font-size: 20px; }
+  .admin-sidebar-toggle { display: none; }
+  .admin-menu-toggle:hover { background: #e5eee5; }
+}
+
+@media (max-width: 475px) {
+  .profile-title { display: none; }
+  .topbar-start, .topbar-actions { gap: 5px; }
+  .topbar-label { font-size: 12px; }
+}
+
+.admin-glass .admin-topbar { min-height: 64px; padding-inline: 18px; }
+.admin-glass .demo-label { background: #bbdaca19; color: #dceee7; border-color: #c6ded63a; }
+.admin-glass .profile-avatar { background: #bad7ca; }
+
+@media (max-width: 720px) {
+  .admin-glass .admin-topbar { min-height: 61px; padding-inline: 9px; }
+}
+
+.admin-glass .admin-profile:hover, .admin-glass .admin-sidebar-toggle:hover,
+.admin-glass .admin-menu-toggle:hover { background: #ffffff1f; }

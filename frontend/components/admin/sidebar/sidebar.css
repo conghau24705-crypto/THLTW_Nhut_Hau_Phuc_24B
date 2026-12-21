@@ -1,0 +1,60 @@
+.admin-sidebar {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100dvh;
+  background: #f8f9f4;
+  border-right: 1px solid var(--admin-line);
+  padding: 28px 18px;
+  overflow-y: auto;
+}
+
+.admin-sidebar-logout {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex-shrink: 0;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 9px 10px;
+  border-top: 1px solid var(--admin-line);
+  border-radius: 8px;
+  color: var(--admin-muted);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.admin-brand { display: flex; align-items: center; gap: 11px; color: var(--admin-ink); font-weight: 700; line-height: 1.25; text-decoration: none; }
+.admin-brand small { display: block; margin-top: 3px; color: var(--admin-muted); font-size: 11px; font-weight: 500; }
+.admin-nav { display: grid; gap: 5px; margin-top: 36px; }
+.admin-nav a { display: flex; align-items: center; gap: 11px; padding: 9px 10px; min-height: 44px; border-radius: 8px; color: var(--admin-muted); font-size: 13px; font-weight: 550; text-decoration: none; }
+.admin-nav a:hover, .admin-nav a[aria-current] { color: #204c40; background: #dce8df; }
+.admin-nav a[aria-current] { font-weight: 700; }
+.admin-nav-icon { width: 19px; text-align: center; font-size: 17px; line-height: 1; }
+
+.admin-backdrop { display: none; }
+
+@media (min-width: 721px) {
+  .sidebar-hidden .admin-sidebar { display: none; }
+}
+
+@media (max-width: 720px) {
+  .admin-sidebar { display: none; position: fixed; inset: 0 auto 0 0; width: min(260px, 84vw); z-index: 12; }
+  .menu-open .admin-sidebar { display: flex; animation: sidebar-in 180ms ease-out; }
+  .admin-backdrop { display: block; position: fixed; inset: 0; z-index: 11; background: #22352b68; }
+  @keyframes sidebar-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+}
+
+.admin-glass .admin-sidebar { top: 22px; height: calc(100dvh - 44px); padding: 22px 13px; }
+.admin-glass .admin-brand { padding-inline: 5px; }
+.admin-glass .admin-nav { margin-top: 31px; }
+.admin-glass .admin-nav a:hover, .admin-glass .admin-nav a[aria-current] { color: #e0f4e9; background: #a7dec626; }
+.admin-glass .admin-nav a[aria-current] { box-shadow: inset 2px 0 #afe0c9; }
+.admin-glass .admin-sidebar-logout:hover { color: #f5d6cb; background: #e5a69221; }
+
+@media (max-width: 720px) {
+  .admin-glass .admin-sidebar { top: 0; height: 100dvh; background: #152431eb; }
+}
