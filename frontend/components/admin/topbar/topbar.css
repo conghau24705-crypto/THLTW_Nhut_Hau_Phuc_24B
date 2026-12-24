@@ -6,7 +6,24 @@
 .admin-profile:hover { background: #e7efe8; }
 .profile-avatar { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 50%; background: #d6e6db; color: #21493f; font-size: 10px; font-weight: 750; }
 .admin-sidebar-toggle { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; font-size: 19px; }
-.admin-sidebar-toggle:hover { background: #e5eee5; }
+.admin-sidebar-toggle-icon path { transform-box: fill-box; transform-origin: left center; }
+.admin-sidebar-toggle[aria-expanded="false"] path:first-child,
+.admin-sidebar-toggle[aria-expanded="false"] path:last-child { transform: scaleX(.6); }
+
+@media (hover: hover) and (pointer: fine) {
+  .admin-sidebar-toggle:hover { background: #e5eee5; }
+  .admin-glass .admin-sidebar-toggle:hover { background: #ffffff1f; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin-shell[data-reduce-motion="false"] .admin-sidebar-toggle-icon,
+  .admin-shell[data-reduce-motion="false"] .admin-sidebar-toggle-icon path {
+    transition: transform 160ms cubic-bezier(.23, 1, .32, 1);
+  }
+  .admin-shell[data-reduce-motion="false"] .admin-sidebar-toggle:active .admin-sidebar-toggle-icon {
+    transform: scale(.94);
+  }
+}
 
 .admin-menu-toggle { display: none; }
 
@@ -31,5 +48,5 @@
   .admin-glass .admin-topbar { min-height: 61px; padding-inline: 9px; }
 }
 
-.admin-glass .admin-profile:hover, .admin-glass .admin-sidebar-toggle:hover,
+.admin-glass .admin-profile:hover,
 .admin-glass .admin-menu-toggle:hover { background: #ffffff1f; }

@@ -15,9 +15,17 @@ class ProductQuery
     }
 
     // Truy vấn sản phẩm quản trị theo thứ tự hiển thị, gồm cả bản ghi đã tắt.
-    public function paginateForAdmin(): LengthAwarePaginator
+    public function paginateForAdmin(string $keyword = '', ?int $status = null, int $perPage = 12): LengthAwarePaginator
     {
-        return Product::query()->with(['category', 'brand'])->orderBy('sort_order')->orderBy('id')->paginate(12);
+        return Product::query()
+            ->with(['category', 'brand'])
+            ->when($keyword !== '', function (Builder $query) use ($keyword): void {
+                $query->where(function (Builder $matches) use ($keyword): void {
+                    $matches->where('name', 'like', "%{$keyword}%")->orWhere('sku', 'like', "%{$keyword}%");
+                });
+            })
+            ->when($status !== null, fn (Builder $query) => $query->where('status', $status))
+            ->orderBy('sort_order')->orderBy('id')->paginate($perPage)->withQueryString();
     }
 
     // Lấy các sản phẩm đã xóa mềm, mới xóa hiển thị trước.

@@ -28,10 +28,15 @@ export default function AdminShell({ children }) {
   }
 
   return (
-    <div className={`admin-shell admin-glass admin-scene admin-dark${menuOpen ? " menu-open" : ""}${sidebarHidden ? " sidebar-hidden" : ""}`} style={{ "--dashboard-blur": `${appearance.blur}px` }} onKeyDown={(event) => {
+    <div data-reduce-motion={appearance.reduceMotion} className={`admin-shell admin-glass admin-scene admin-dark${menuOpen ? " menu-open" : ""}${sidebarHidden ? " sidebar-hidden" : ""}`} style={{
+      "--dashboard-blur": `${appearance.blur}px`,
+      "--admin-sidebar-opacity": `${appearance.contrast ? 95 : appearance.shade - 10}%`,
+      "--admin-panel-opacity": `${appearance.contrast ? 95 : Math.min(100, appearance.shade + 9)}%`,
+      "--admin-metric-opacity": `${appearance.contrast ? 95 : appearance.shade - 17}%`,
+    }} onKeyDown={(event) => {
       if (event.key === "Escape" && menuOpen) closeMenu(true);
     }}>
-      <DashboardRain enabled={appearance.rain} />
+      <DashboardRain enabled={appearance.rain && !appearance.reduceMotion} />
       <a className="admin-skip" href="#admin-main">Đến nội dung chính</a>
       {menuOpen && <button className="admin-backdrop" tabIndex={-1} aria-label="Đóng điều hướng" onClick={() => closeMenu(true)} />}
       <AdminSidebar sidebarRef={sidebar} onNavigate={closeMenu} />

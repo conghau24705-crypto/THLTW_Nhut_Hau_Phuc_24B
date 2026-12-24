@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AdminProductResource;
+use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Queries\ProductQuery;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -17,9 +18,13 @@ class AdminProductController extends Controller
     public function __construct(private readonly ProductQuery $query) {}
 
     // Lấy danh sách phân trang gồm cả sản phẩm đang bán và sản phẩm đã tắt.
-    public function index(): AnonymousResourceCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
-        return AdminProductResource::collection($this->query->paginateForAdmin());
+        $keyword = $request->string('keyword')->trim()->substr(0, 200)->toString();
+        $status = $request->filled('status') ? $request->integer('status') : null;
+        $perPage = max(1, min($request->integer('per_page', 12), 50));
+
+        return AdminProductResource::collection($this->query->paginateForAdmin($keyword, $status, $perPage));
     }
 
     // Trả đầy đủ thông tin của sản phẩm để quản trị kiểm tra và chỉnh sửa.

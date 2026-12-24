@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { catalogSections } from "@/data/admin-tables";
+import { catalogSections } from "./catalog-config";
 
 export default function CatalogNavigation({ section }) {
   return (

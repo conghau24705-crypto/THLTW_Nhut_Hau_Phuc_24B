@@ -1,22 +1,19 @@
 import { notFound } from "next/navigation";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import CatalogNavigation from "@/components/admin/CatalogNavigation";
-import ProductForm from "@/components/admin/ProductForm";
-import { products } from "@/data/admin-tables";
+import CatalogEditor from "@/components/admin/CatalogEditor";
 
 export const metadata = { title: "Sửa sản phẩm" };
 
 export default async function EditProductPage({ params }) {
   const { section, id } = await params;
-  if (section !== "products") notFound();
-  const product = products.find((item) => String(item.id) === id);
-  if (!product) notFound();
+  if (section !== "products" || !/^[1-9]\d*$/.test(id)) notFound();
 
   return (
     <>
-      <AdminPageHeader title={`Sửa sản phẩm #${product.id}`} />
+      <AdminPageHeader title={`Sửa sản phẩm #${id}`} />
       <CatalogNavigation section={section} />
-      <ProductForm product={product} />
+      <CatalogEditor key={id} section={section} id={id} />
     </>
   );
 }

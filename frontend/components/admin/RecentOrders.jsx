@@ -38,7 +38,7 @@ export default function RecentOrders({ orders }) {
                 <td>{order.customer}</td>
                 <td className="order-date">{formatDate(order.date)}</td>
                 <td className="numeric">{formatPrice(getTotal(order))}</td>
-                <td><StatusBadge status={order.status} /></td>
+                <td><StatusBadge status={orderStatuses[order.status]} /></td>
               </tr>
             ))}
       </AdminTable>
@@ -52,7 +52,7 @@ export default function RecentOrders({ orders }) {
             <dl className="order-details">
               <div><dt>Khách hàng</dt><dd>{selected.customer}</dd></div>
               <div><dt>Sản phẩm</dt><dd>{selected.item} × {selected.quantity}</dd></div>
-              <div><dt>Trạng thái</dt><dd><StatusBadge status={selected.status} /></dd></div>
+              <div><dt>Trạng thái</dt><dd><StatusBadge status={orderStatuses[selected.status]} /></dd></div>
               <div><dt>Thanh toán</dt><dd>{selected.paid ? "Đã thanh toán" : "Chưa thanh toán"}</dd></div>
               <div><dt>Tổng tiền</dt><dd>{formatPrice(getTotal(selected))}</dd></div>
             </dl>

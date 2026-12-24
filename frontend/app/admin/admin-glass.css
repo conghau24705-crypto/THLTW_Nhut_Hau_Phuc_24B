@@ -69,19 +69,21 @@
   box-shadow: 0 12px 30px #0a141a30, inset 0 1px #ffffff16;
 }
 
-.admin-glass :where(.admin-sidebar, .admin-topbar, .dashboard-metric, #don-gan-day, #trang-thai-don, .admin-appearance-preview) {
+.admin-glass :where(.admin-sidebar, .admin-topbar, .dashboard-metric, .dashboard-panel) {
   --glass-blur: var(--dashboard-blur);
 }
 
 .admin-glass .admin-secondary:hover { background: #ffffff1f; }
 .admin-app .admin-dark :focus-visible { outline-color: var(--admin-accent); }
 .admin-dark .admin-brand-mark { background: transparent; }
-.admin-glass .admin-main { padding: 37px 0 26px; }
-.admin-glass .admin-main:has(.dashboard-metrics) { width: min(100%, 885px); margin-inline: 0; }
+.admin-glass .admin-main { width: 100%; padding: 37px 0 26px; }
 .admin-glass .dashboard-heading { margin-bottom: 27px; text-shadow: 0 2px 16px #0e1522; }
 .admin-glass .dashboard-metrics { gap: 12px; margin-bottom: 16px; }
 .admin-glass .dashboard-metric { background: #20313f82; min-height: 122px; }
 .admin-glass .dashboard-panel { background: var(--admin-panel); }
+.admin-shell :is(.admin-sidebar, .admin-topbar) { background: rgb(21 36 49 / var(--admin-sidebar-opacity, 58%)); }
+.admin-shell .dashboard-panel { background: rgb(17 30 42 / var(--admin-panel-opacity, 77%)); }
+.admin-shell .dashboard-metric { background: rgb(32 49 63 / var(--admin-metric-opacity, 51%)); }
 .admin-glass .status-panel { background: #172632a8; }
 .admin-glass .admin-dialog { background: #152431eb; }
 .admin-glass .order-table th { background: #bbd5ea17; }
@@ -94,6 +96,42 @@
 .admin-glass :is(.recent-heading select, .admin-filters input, .admin-filters select, .admin-form-field input, .admin-form-field select, .admin-form-field textarea) { background: #263743; color: #ecf3f4; }
 .admin-glass .admin-filters input::placeholder { color: #bfced4; }
 .admin-glass .catalog-navigation a:hover { background: #a7dec626; }
+
+/* Feedback stays on the panel surface so table cells and controls keep their positions. */
+.admin-shell :is(.dashboard-metric, .dashboard-panel) {
+  position: relative;
+}
+.admin-shell :is(.dashboard-metric, .dashboard-panel)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--admin-accent);
+  opacity: 0;
+}
+.admin-shell :is(.dashboard-metric, .dashboard-panel):focus-within::after {
+  opacity: .5;
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin-shell :is(.dashboard-metric, .dashboard-panel):hover::after { opacity: .65; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .admin-shell[data-reduce-motion="false"] :is(.dashboard-metric, .dashboard-panel)::after {
+    transition: opacity 160ms ease, transform 160ms ease;
+    transform: translateY(2px);
+  }
+  .admin-shell[data-reduce-motion="false"] :is(.dashboard-metric, .dashboard-panel):is(:hover, :focus-within)::after {
+    transform: translateY(0);
+  }
+}
+.admin-shell[data-reduce-motion="true"] *,
+.admin-shell[data-reduce-motion="true"] *::before,
+.admin-shell[data-reduce-motion="true"] *::after {
+  animation-duration: .01ms !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
 .admin-glass .catalog-navigation a[aria-current] { background: #20313fe6; }
 
 @media (min-width: 1161px) {
