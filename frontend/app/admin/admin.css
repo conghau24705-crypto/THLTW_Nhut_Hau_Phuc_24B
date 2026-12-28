@@ -214,12 +214,9 @@
 .admin-login-card input + label { margin-top: 5px; }
 .admin-login-card .admin-primary { min-height: 44px; margin-top: 10px; }
 .admin-login-card .login-error { margin: 0; color: #ffb7b2; font-size: 13px; }
-.admin-demo-credentials { border-top: 1px solid var(--admin-line); margin-top: 18px; padding-top: 14px; font-size: 13px; }
-.admin-demo-credentials p { margin: 0 0 6px; font-weight: 700; }
-.admin-demo-credentials dl { margin: 0 0 12px; color: var(--admin-muted); }
-.admin-demo-credentials dl div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding-block: 2px; }
-.admin-demo-credentials dd { margin: 0; color: var(--admin-ink); }
-.admin-demo-credentials button { width: 100%; color: var(--admin-accent); }
+.admin-login-assist { display: grid; justify-items: center; gap: 3px; margin-top: 8px; color: var(--admin-muted); font-size: 11px; text-align: center; }
+.admin-login-assist select { width: min(100%, 270px); min-height: 30px; border: 1px solid var(--admin-line); border-radius: 7px; padding: 4px 8px; color: var(--admin-ink); background: #263743; font: inherit; font-size: 11px; }
+.admin-login-assist select:focus-visible { outline: 2px solid var(--admin-accent); outline-offset: 2px; }
 .admin-dark .admin-secondary:hover { background: #ffffff1f; }
 .admin-welcome {
   animation: welcome-demo 1150ms ease-in-out both;

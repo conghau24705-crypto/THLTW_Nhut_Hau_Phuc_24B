@@ -1,22 +1,45 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import AdminBrandMark from "./AdminBrandMark";
 import { adminRequest } from "@/lib/admin-api";
 
-export default function DemoLogin({ previewAccount }) {
+export default function DemoLogin({ previewAccounts }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialAdmin = searchParams.get("fill") === "admin" ? previewAccounts?.admin : null;
   const [error, setError] = useState("");
   const [welcoming, setWelcoming] = useState(false);
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const [username, setUsername] = useState(initialAdmin?.username ?? "");
+  const [password, setPassword] = useState(initialAdmin?.password ?? "");
   const [pending, setPending] = useState(false);
+  const [suggestedAccount, setSuggestedAccount] = useState(initialAdmin ? "admin" : "");
 
-  function fillDemoAccount() {
-    setUsername(previewAccount.username);
-    setPassword(previewAccount.password);
+  useEffect(() => {
+    if (!welcoming) return undefined;
+    // Animation is decorative; a canceled or skipped animation must not trap a valid login.
+    const timer = window.setTimeout(() => window.location.replace("/admin"), 1400);
+    return () => window.clearTimeout(timer);
+  }, [welcoming, router]);
+
+  function fillAdminAccount() {
+    const account = previewAccounts?.admin;
+    if (!account) return;
+    setSuggestedAccount("admin");
+    setUsername(account.username);
+    setPassword(account.password);
     setError("");
+  }
+
+  function chooseAccount(accountType) {
+    if (accountType === "admin") {
+      fillAdminAccount();
+      return;
+    }
+    if (accountType === "user" && previewAccounts?.user) {
+      router.replace("/login?fill=user");
+    }
   }
 
   async function submit(event) {
@@ -33,7 +56,7 @@ export default function DemoLogin({ previewAccount }) {
     }
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      router.replace("/admin");
+      window.location.replace("/admin");
       return;
     }
     setWelcoming(true);
@@ -42,7 +65,7 @@ export default function DemoLogin({ previewAccount }) {
   if (welcoming) {
     return (
       <main className="admin-login-screen admin-scene admin-dark">
-        <h1 className="admin-welcome" onAnimationEnd={() => router.replace("/admin")}>Chào mừng, Quản trị viên</h1>
+        <h1 className="admin-welcome" onAnimationEnd={() => window.location.replace("/admin")}>Chào mừng, Quản trị viên</h1>
       </main>
     );
   }
@@ -52,7 +75,7 @@ export default function DemoLogin({ previewAccount }) {
       <div className="admin-login-card admin-glass-panel">
         <AdminBrandMark />
         <h1>Đăng nhập quản trị</h1>
-        <form onSubmit={submit} aria-describedby={previewAccount ? "demo-credentials" : undefined} aria-busy={pending}>
+        <form onSubmit={submit} aria-describedby={previewAccounts ? "login-fill-hint" : undefined} aria-busy={pending}>
           <label htmlFor="admin-username">Tên đăng nhập</label>
           <input id="admin-username" name="username" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} required />
           <label htmlFor="admin-password">Mật khẩu</label>
@@ -60,14 +83,14 @@ export default function DemoLogin({ previewAccount }) {
           {error && <p role="alert" className="login-error">{error}</p>}
           <button className="admin-primary" type="submit" disabled={pending}>{pending ? "Đang đăng nhập…" : "Đăng nhập"}</button>
         </form>
-        {previewAccount && <div className="admin-demo-credentials" id="demo-credentials">
-          <p>Tài khoản mẫu</p>
-          <dl>
-            <div><dt>Tên đăng nhập</dt><dd><code>{previewAccount.username}</code></dd></div>
-            <div><dt>Mật khẩu</dt><dd><code>••••••••</code></dd></div>
-          </dl>
-          <button className="admin-secondary" type="button" disabled={pending} onClick={fillDemoAccount}>Tự điền tài khoản mẫu</button>
-        </div>}
+        {previewAccounts && <label className="admin-login-assist" id="login-fill-hint">
+          <span>Gợi ý tài khoản kiểm tra</span>
+          <select value={suggestedAccount} disabled={pending} onChange={(event) => chooseAccount(event.target.value)}>
+            <option value="">Chọn User hoặc Admin…</option>
+            <option value="user">User · {previewAccounts.user.email}</option>
+            <option value="admin">Admin · {previewAccounts.admin.username}</option>
+          </select>
+        </label>}
       </div>
     </main>
   );

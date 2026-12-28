@@ -60,11 +60,12 @@
 
 Giữ database hiện có nếu các bảng tài khoản, danh mục, thương hiệu và sản phẩm đã hoạt động. Bộ SQL cũ và migration dựng mới cùng định nghĩa một số bảng. Dùng database trống riêng nếu muốn chạy toàn bộ bước dựng mới ở trên.
 
-Với database cũ, kiểm tra `php artisan migrate:status`. Nếu thiếu bảng token hoặc OTP và migration tương ứng chưa chạy, chỉ chạy lệnh dành cho bảng đang thiếu.
+Với database cũ, kiểm tra `php artisan migrate:status` và chỉ chạy các migration cần thêm cho bảng token, bảng OTP hoặc thông tin liên hệ của quản trị viên.
 
 ```powershell
 php artisan migrate --path=database/migrations/2026_11_29_145516_create_personal_access_tokens_table.php
 php artisan migrate --path=database/migrations/2026_12_14_000001_create_password_change_otps_table.php
+php artisan migrate --path=database/migrations/2026_12_15_000001_add_contact_fields_to_admins_table.php
 ```
 
 Luồng OTP gửi qua SMTP, kể cả khi `MAIL_MAILER=log`. Để thử chức năng này, cấu hình `MAIL_HOST`, `MAIL_PORT` và `MAIL_FROM_ADDRESS` theo hộp thư thử nghiệm hoặc máy chủ SMTP đang dùng.
@@ -75,4 +76,4 @@ Luồng OTP gửi qua SMTP, kể cả khi `MAIL_MAILER=log`. Để thử chức 
 2. Trong `backend`, chạy `php artisan serve --host=127.0.0.1 --port=8000`. Trong `frontend`, chạy `npm run dev`.
 3. Mở `http://localhost:3000/admin/login` và dùng tài khoản admin đang hoạt động trong database. Giao diện gọi Laravel qua Next.js, token được giữ trong cookie HttpOnly.
 4. Nếu Laravel chạy ở địa chỉ khác, đặt `LARAVEL_API_URL` trong `frontend/.env.local` (gồm hậu tố `/api`) rồi khởi động lại Next.js. Cấu hình mặc định là `http://127.0.0.1:8000/api`.
-5. Để hiện nút **Tự điền tài khoản mẫu**, đặt `ADMIN_PREVIEW_ENABLED=true`, `ADMIN_PREVIEW_USERNAME` và `ADMIN_PREVIEW_PASSWORD` trong `frontend/.env.local`, rồi khởi động lại Next.js khi chạy dev hoặc build lại khi chạy bản production. Dùng tài khoản trình diễn riêng, có sẵn trong MySQL, và chỉ bật trên bản chạy localhost. Giá trị mật khẩu được gửi tới trình duyệt để điền form, vì vậy hãy để tính năng tắt trên máy chủ dùng chung.
+5. Để hiện lựa chọn gợi ý tài khoản trên form đăng nhập, đặt `ADMIN_PREVIEW_ENABLED=true`, `ADMIN_PREVIEW_USERNAME`, `USER_PREVIEW_EMAIL` và `ADMIN_PREVIEW_PASSWORD` trong `frontend/.env.local` theo tài khoản Admin/khách đang hoạt động trong database, rồi khởi động lại Next.js khi chạy dev hoặc build lại khi chạy production. Lựa chọn chỉ hiện trên localhost; mật khẩu được gửi tới trình duyệt để điền form, vì vậy tuyệt đối không bật trên máy chủ dùng chung.
