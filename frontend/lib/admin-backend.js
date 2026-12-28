@@ -15,3 +15,13 @@ export function requestLaravelAdmin(path, { token, headers, ...options } = {}) {
     signal: AbortSignal.timeout(15000),
   });
 }
+
+export async function readLaravelAdmin(path, token) {
+  if (!token) return null;
+  try {
+    const response = await requestLaravelAdmin(path, { token });
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
+}
