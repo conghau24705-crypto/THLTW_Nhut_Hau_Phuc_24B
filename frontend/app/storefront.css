@@ -95,6 +95,9 @@
 .store-form input[readonly] { background: #f1f4ef; color: var(--muted); }
 .store-form input[type=file] { font-size: 13px; }
 .store-form .store-primary { margin-top: 4px; width: 100%; }
+.store-login-helper { display: grid; justify-items: center; gap: 3px; margin-top: 7px; color: var(--muted); font-size: 11px; text-align: center; }
+.store-login-helper select { width: min(100%, 270px); min-height: 30px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; color: var(--ink); background: white; font: inherit; font-size: 11px; }
+.store-login-helper select:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .store-form-switch { color: var(--muted); text-align: center; font-size: 14px; margin-top: 20px; }
 .store-form-switch a, .store-logout { color: var(--green); font-weight: 700; }
 .store-logout { background: none; border: 1px solid var(--line); border-radius: 10px; padding: 10px 15px; margin-top: 16px; }
