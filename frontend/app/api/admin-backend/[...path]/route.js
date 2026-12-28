@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { requestLaravelAdmin, tokenCookie } from "@/lib/admin-backend";
 
 const routes = {
-  GET: /^admin\/(me|dashboard|members|(?:categories|brands|products|orders)(?:\/\d+)?)$/,
+  GET: /^admin\/(me|dashboard|members|(?:categories|brands|products)(?:\/(?:\d+|trash))?|orders(?:\/\d+)?)$/,
   POST: /^admin\/(login|logout|categories|brands|products|products\/\d+)$/,
-  PATCH: /^admin\/(?:(?:categories|brands|products)\/\d+|orders\/\d+\/(?:status|payment-status))$/,
+  PATCH: /^admin\/(?:(?:categories|brands|products)\/\d+(?:\/restore)?|orders\/\d+\/(?:status|payment-status))$/,
   PUT: /^admin\/(?:categories|brands|products)\/\d+$/,
+  DELETE: /^admin\/(?:(?:categories|brands|products)\/\d+|categories\/\d+\/force|(?:brands|products)\/\d+\/force-delete)$/,
 };
 const noCache = { "Cache-Control": "no-store" };
 
@@ -59,4 +60,4 @@ async function handle(request, { params }) {
   }
 }
 
-export { handle as GET, handle as POST, handle as PATCH, handle as PUT };
+export { handle as GET, handle as POST, handle as PATCH, handle as PUT, handle as DELETE };
